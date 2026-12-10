@@ -169,6 +169,47 @@ for months while World Labs shipped Marble, a real-to-sim engine and Atlas — n
 search anchored on the lab's academic keywords will surface. When a name on the watchlist
 also runs a company, both belong on it, cross-referenced in `notes`.
 
+## The company map, stories and lessons
+
+The sweep also turns up deals and people moves: a round, an acquisition, a founder leaving a
+lab, a partnership announcement. Those go in `data/relations.json`, not in a technology entry.
+
+```json
+{
+  "id": "alphabet-inv-pi",
+  "from": "alphabet", "to": "physical-intelligence",
+  "type": "investment", "year": 2025, "month": 11,
+  "summary": "CapitalG, Alphabet's independent growth fund, led a $600M round at a $5.6B valuation.",
+  "source": "https://www.bloomberg.com/news/articles/2025-11-20/robotics-startup-physical-intelligence-valued-at-5-6-billion-in-new-funding",
+  "confidence": "high"
+}
+```
+
+- **One source URL per relation, which you have actually opened.** A press release or a
+  reputable outlet. If the only source is a rumour or a vague mention, either leave it out or
+  set `"confidence": "medium"`, which shows a *verify* chip on the site.
+- **Direction matters** for directed types: `from` is the investor, buyer, parent, supplier,
+  or the place the people *came from*; `to` is the company that received them.
+- `type` is one of the ids in the file's `types` list. Do not write `research` relations:
+  those are derived automatically from technologies that list more than one org.
+- If an endpoint is not a lab in `labs.json` (an investor, a parent company), add it to
+  `data/companies.json` with at least `id`, `name` and `kind`.
+- Company profiles (`story`, `founders`, `founded`) in `companies.json` follow the same
+  rule: anything stated needs a URL in that entry's `sources`.
+
+**Stories** (`data/stories.json`) are written in our own words. When a relationship changes a
+chapter's ending (a new acquisition, a startup folding), add a sentence, link companies with
+`{c:id|text}` and technologies with `{t:id|text}`, append the source to the chapter's
+`sources` and cite it as `[n]`. Keep the about line: the chapters are inspired by Wu Jun's
+*On Top of the Tide*, but none of its text or branding is used.
+
+**Lessons** (`data/learn.json`) explain mechanisms, not products, so they change rarely.
+A lesson's "where it shows up" list fills itself from the technologies whose `methods` or
+category match the lesson, so tagging a new entry correctly is usually all that is needed.
+
+`validate.py` checks all four files: ids exist, every relation has a source URL and a known
+type, no dates in the future, story links resolve and every `[n]` is within the source list.
+
 ## Pruning
 
 RobotEvolve is a map of *groundbreaking* work, not a bibliography. Entries earn their place by

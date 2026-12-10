@@ -9,6 +9,11 @@ human/egocentric data, robot datasets, benchmarks and simulators.
 
 **152 technologies · 60 labs and companies · 11 domains · 1989 → 2026**
 
+It also maps **who builds it**: a company map of 72 sourced relationships (who founded,
+funded, bought, supplied or competed with whom), 9 story chapters on how the field's
+companies are connected, and 7 plain-language explainers of the theory, four of them
+interactive.
+
 ---
 
 ## Run it
@@ -27,6 +32,11 @@ that on `file://` URLs. Any static server works (`python -m http.server`, `npx s
 
 | View | What it shows |
 | --- | --- |
+| **Home** | Hero network of every technology, the latest breakthroughs, newest releases, methods gaining ground, and ways into the rest of the site. |
+| **Stories** | Chapters on how the field's companies are connected (Google's robotics diaspora, the VLA wave, the humanoid race, ...). Each has a relationship diagram, links to companies and technologies, and numbered sources. |
+| **Companies** | The company map: labs, startups, big tech, robot makers and investors, joined by typed relationships (people moved, spin-out, investment, acquisition, partnership, supplier, rivalry, part of) plus grey research ties derived from co-authored technologies. Filter by type, drag the year slider or press ▶ to watch it grow, click a company for its profile, deals and technologies. |
+| **Learn** | Explainers of the ideas behind the technologies: an analogy, the mechanism step by step, and where it shows up. VLA, action chunking, diffusion/flow matching and world models have interactive demos; the rest have diagrams. |
+| **Methods** | Technologies grouped by the methods they use. |
 | **Graph** | Force-directed map of every technology. Colour = domain, node size = influence rating, solid edge = *derives from*, dotted edge = *influenced by*. Hover isolates a node's neighbourhood, drag to pan, scroll or pinch to zoom, click to open the detail panel. |
 | **Index** | Filterable card grid — the "latest tech list". Sorts by publication date, influence, name, or when the entry was added/edited here. |
 | **Timeline** | The same set laid out by year, so you can see when each branch appeared. |
@@ -35,7 +45,8 @@ that on `file://` URLs. Any static server works (`python -m http.server`, `npx s
 Filters (domain, access, year, free-text search) apply to all views at once. Search also
 matches lab names and tags. Press `/` to jump to the search box, `Esc` to close the panel.
 Opening a technology puts its id in the URL hash, so `index.html#diffusion-policy` is a
-shareable deep link.
+shareable deep link. Companies, stories and lessons work the same way:
+`#company-physical-intelligence`, `#story-google-diaspora`, `#learn-diffusion`.
 
 ---
 
@@ -50,7 +61,20 @@ data/
   tech/
     <id>.json           one file per technology: summary, key innovation, limits, links
                         — fetched only when you click that technology
+  companies.json        company profiles (kind, founders, story, sources) for labs, plus
+                        extra nodes that are not labs (investors, parent companies, ...)
+  relations.json        typed, dated, sourced relationships between companies
+  stories.json          the story chapters
+  learn.json            the explainer lessons
 ```
+
+The four company/story files are optional: if one is missing the site still works, it just
+leaves that view out. Every relation and every story sentence that states a fact carries a
+source URL; claims we could not pin down are marked `"confidence": "medium"` and show a
+**verify** chip. Story text uses a small inline markup: `{c:company-id|text}` links a
+company, `{t:tech-id|text}` links a technology, and `[n]` cites the chapter's n-th source.
+Research ties are never written by hand: they are derived from technologies that list more
+than one org.
 
 This split is deliberate: the index stays small enough to drive the graph and the filters
 instantly, and the prose (which is the bulk of the bytes) loads on demand and is cached
@@ -209,7 +233,8 @@ look freshly checked.
 ## Tools
 
 ```bash
-python tools/validate.py           # check refs, cycles, missing fields, orphan files
+python tools/validate.py           # check refs, cycles, missing fields, orphan files,
+                                   # plus companies/relations/stories/learn
 python tools/add_tech.py           # interactive prompt to add or update one entry
 python tools/add_tech.py --json e.json   # or feed it JSON (also accepts a list, or -)
 python tools/update_queue.py       # prioritised crawl checklist from labs.json
@@ -252,7 +277,9 @@ robotEvolve/
   assets/
     css/style.css
     js/graph.js        force simulation + canvas renderer, no dependencies
-    js/app.js          data loading, views, filters, detail drawer
+    js/app.js          data loading, views, filters, detail drawer, home, stories, learn
+    js/companies.js    the company map: force layout + canvas renderer
+    js/demos.js        the interactive Learn demos and diagrams
     favicon.svg        brand mark
     og-image.svg       social preview card
   data/                the database (see above)
@@ -268,8 +295,8 @@ robotEvolve/
   LICENSE-DATA       CC BY 4.0 — the database and the prose
 ```
 
-No build step, no package manager, no CDN calls. The graph, the layout engine and the
-rendering are hand-written in ~450 lines of plain JS.
+No build step, no package manager, no JS libraries. The graphs, layout engines, demos and
+rendering are hand-written plain JS. The only external request is for the web fonts.
 
 ---
 
