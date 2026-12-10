@@ -1,0 +1,853 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-11",
+  "note": "Company-to-company relationships. Every entry carries the source it was checked against. 'from' is the giver (investor, acquirer, parent, origin of people); for partnership and rivalry the order does not matter. Research co-authorship is not stored here: the page derives it from technologies that list more than one org.",
+  "types": [
+    {
+      "id": "people",
+      "name": "People moved",
+      "color": "#0e8a5f",
+      "dash": [],
+      "blurb": "Founders or leaders who came from the other organisation."
+    },
+    {
+      "id": "spinout",
+      "name": "Spin-out",
+      "color": "#2a6c91",
+      "dash": [],
+      "blurb": "A company or institute that grew out of another."
+    },
+    {
+      "id": "investment",
+      "name": "Investment",
+      "color": "#b7791f",
+      "dash": [
+        6,
+        4
+      ],
+      "blurb": "Money in: a funding round led or joined."
+    },
+    {
+      "id": "acquisition",
+      "name": "Acquisition",
+      "color": "#b03d5c",
+      "dash": [],
+      "blurb": "Bought outright or a controlling stake."
+    },
+    {
+      "id": "partnership",
+      "name": "Partnership",
+      "color": "#6d5bd0",
+      "dash": [
+        2,
+        3
+      ],
+      "blurb": "Announced collaboration on models, robots or tools."
+    },
+    {
+      "id": "supplier",
+      "name": "Platform / supplier",
+      "color": "#4f7a1f",
+      "dash": [
+        1,
+        4
+      ],
+      "blurb": "One provides the platform, chips or models the other builds on."
+    },
+    {
+      "id": "rivalry",
+      "name": "Rivalry",
+      "color": "#d9480f",
+      "dash": [
+        10,
+        5
+      ],
+      "blurb": "Head-to-head competitors, publicly framed as such."
+    },
+    {
+      "id": "parent",
+      "name": "Part of",
+      "color": "#85908a",
+      "dash": [],
+      "blurb": "A research unit inside a larger company."
+    },
+    {
+      "id": "research",
+      "name": "Co-authored research",
+      "color": "#9aa59e",
+      "dash": [],
+      "blurb": "Derived: both appear on the same technology entry on this site."
+    }
+  ],
+  "relations": [
+    {
+      "id": "alphabet-acq-deepmind",
+      "from": "alphabet",
+      "to": "google-deepmind",
+      "type": "acquisition",
+      "year": 2014,
+      "summary": "Google bought DeepMind, the London lab founded by Demis Hassabis, Shane Legg and Mustafa Suleyman.",
+      "source": "https://fortune.com/2023/04/20/google-deepmind-brain-research-ai-teams-combined/",
+      "confidence": "high"
+    },
+    {
+      "id": "alphabet-parent-gdm",
+      "from": "alphabet",
+      "to": "google-deepmind",
+      "type": "parent",
+      "year": 2023,
+      "month": 4,
+      "summary": "DeepMind and the Google Brain team were merged into a single unit, Google DeepMind, led by Demis Hassabis.",
+      "source": "https://deepmind.google/blog/announcing-google-deepmind/",
+      "confidence": "high"
+    },
+    {
+      "id": "alphabet-acq-bd",
+      "from": "alphabet",
+      "to": "boston-dynamics",
+      "type": "acquisition",
+      "year": 2013,
+      "summary": "Google X bought Boston Dynamics, the first of three owners in under a decade.",
+      "source": "https://spectrum.ieee.org/hyundai-buys-boston-dynamics",
+      "confidence": "high"
+    },
+    {
+      "id": "softbank-acq-bd",
+      "from": "softbank",
+      "to": "boston-dynamics",
+      "type": "acquisition",
+      "year": 2017,
+      "summary": "After Google's robotics push wound down, SoftBank took over Boston Dynamics.",
+      "source": "https://spectrum.ieee.org/hyundai-buys-boston-dynamics",
+      "confidence": "high"
+    },
+    {
+      "id": "hyundai-acq-bd",
+      "from": "hyundai",
+      "to": "boston-dynamics",
+      "type": "acquisition",
+      "year": 2021,
+      "month": 6,
+      "summary": "Hyundai Motor Group completed buying a controlling stake (about 80%) of Boston Dynamics from SoftBank.",
+      "source": "https://www.therobotreport.com/its-official-boston-dynamics-is-joining-hyundai/",
+      "confidence": "high"
+    },
+    {
+      "id": "bd-spinout-rai",
+      "from": "boston-dynamics",
+      "to": "rai-institute",
+      "type": "spinout",
+      "year": 2022,
+      "month": 8,
+      "summary": "The Boston Dynamics AI Institute launched with more than $400M, led by Boston Dynamics founder Marc Raibert. It was later renamed the RAI Institute.",
+      "source": "https://techcrunch.com/2022/08/12/hyundai-announces-400m-ai-robotics-institute-powered-by-boston-dynamics/",
+      "confidence": "high"
+    },
+    {
+      "id": "hyundai-inv-rai",
+      "from": "hyundai",
+      "to": "rai-institute",
+      "type": "investment",
+      "year": 2022,
+      "month": 8,
+      "summary": "Hyundai funds the institute alongside Boston Dynamics.",
+      "source": "https://techcrunch.com/2022/08/12/hyundai-announces-400m-ai-robotics-institute-powered-by-boston-dynamics/",
+      "confidence": "high"
+    },
+    {
+      "id": "rai-bd-atlas-rl",
+      "from": "rai-institute",
+      "to": "boston-dynamics",
+      "type": "partnership",
+      "year": 2025,
+      "month": 2,
+      "summary": "The two partnered on reinforcement learning for dynamic, general skills on the electric Atlas.",
+      "source": "https://bostondynamics.com/news/boston-dynamics-and-the-robotics-ai-institute-partner/",
+      "confidence": "high"
+    },
+    {
+      "id": "tri-bd-lbm",
+      "from": "tri",
+      "to": "boston-dynamics",
+      "type": "partnership",
+      "year": 2024,
+      "month": 10,
+      "summary": "TRI's Large Behavior Models meet Atlas: a joint effort toward general-purpose humanoids, co-led by Russ Tedrake and Scott Kuindersma.",
+      "source": "https://tri.global/news/ai-powered-robot-boston-dynamics-and-toyota-research-institute-takes-key-step-towards-general",
+      "confidence": "high"
+    },
+    {
+      "id": "alphabet-spinout-intrinsic",
+      "from": "alphabet",
+      "to": "intrinsic",
+      "type": "spinout",
+      "year": 2021,
+      "month": 7,
+      "summary": "Intrinsic graduated from X, Alphabet's moonshot factory, as an industrial-robot software company.",
+      "source": "https://www.cnbc.com/2021/07/23/alphabet-intrinsic-robotics-software-company.html",
+      "confidence": "high"
+    },
+    {
+      "id": "intrinsic-gdm",
+      "from": "intrinsic",
+      "to": "google-deepmind",
+      "type": "partnership",
+      "year": 2026,
+      "month": 2,
+      "summary": "Intrinsic moved into Google as a distinct unit that works closely with Google DeepMind.",
+      "source": "https://techcrunch.com/2026/02/25/alphabet-owned-robotics-software-company-intrinsic-joins-google",
+      "confidence": "high"
+    },
+    {
+      "id": "nvidia-intrinsic",
+      "from": "nvidia",
+      "to": "intrinsic",
+      "type": "supplier",
+      "year": 2024,
+      "month": 5,
+      "summary": "Intrinsic built NVIDIA's AI tooling into its robot-programming platform.",
+      "source": "https://techcrunch.com/2024/05/06/alphabet-owned-intrinsic-incorporates-nvidia-tech-into-robotics-platform/",
+      "confidence": "high"
+    },
+    {
+      "id": "gdm-apptronik",
+      "from": "google-deepmind",
+      "to": "apptronik",
+      "type": "partnership",
+      "year": 2024,
+      "month": 12,
+      "summary": "A strategic partnership to put Google DeepMind's AI into Apptronik's Apollo humanoid.",
+      "source": "https://www.therobotreport.com/apptronik-partners-google-deepmind-advance-humanoid-robots-ai/",
+      "confidence": "high"
+    },
+    {
+      "id": "alphabet-inv-apptronik",
+      "from": "alphabet",
+      "to": "apptronik",
+      "type": "investment",
+      "year": 2025,
+      "month": 2,
+      "summary": "Google joined Apptronik's $350M round, led by B Capital and Capital Factory.",
+      "source": "https://techcrunch.com/2025/02/13/apptronik-raises-350m-to-build-humanoid-robots-with-help-from-google/",
+      "confidence": "high"
+    },
+    {
+      "id": "gdm-agility-tester",
+      "from": "google-deepmind",
+      "to": "agility",
+      "type": "partnership",
+      "year": 2025,
+      "month": 3,
+      "summary": "Agility Robotics is one of the trusted testers of Gemini Robotics-ER.",
+      "source": "https://www.nbcdfw.com/news/business/money-report/googles-deepmind-says-it-will-use-ai-models-to-power-physical-robots/3790601/",
+      "confidence": "high"
+    },
+    {
+      "id": "gdm-bd-tester",
+      "from": "google-deepmind",
+      "to": "boston-dynamics",
+      "type": "partnership",
+      "year": 2025,
+      "month": 3,
+      "summary": "Boston Dynamics is also a trusted tester of Gemini Robotics-ER.",
+      "source": "https://www.nbcdfw.com/news/business/money-report/googles-deepmind-says-it-will-use-ai-models-to-power-physical-robots/3790601/",
+      "confidence": "high"
+    },
+    {
+      "id": "gdm-people-pi",
+      "from": "google-deepmind",
+      "to": "physical-intelligence",
+      "type": "people",
+      "year": 2024,
+      "month": 3,
+      "summary": "CEO Karol Hausman and co-founder Brian Ichter came from Google's robotics research.",
+      "source": "https://www.pymnts.com/artificial-intelligence-2/2024/openai-backed-physical-intelligence-aims-to-develop-ai-for-robots/",
+      "confidence": "high"
+    },
+    {
+      "id": "rail-people-pi",
+      "from": "berkeley-rail",
+      "to": "physical-intelligence",
+      "type": "people",
+      "year": 2024,
+      "month": 3,
+      "summary": "UC Berkeley professor Sergey Levine is a co-founder.",
+      "source": "https://www.pymnts.com/artificial-intelligence-2/2024/openai-backed-physical-intelligence-aims-to-develop-ai-for-robots/",
+      "confidence": "high"
+    },
+    {
+      "id": "iris-people-pi",
+      "from": "stanford-iris",
+      "to": "physical-intelligence",
+      "type": "people",
+      "year": 2024,
+      "month": 3,
+      "summary": "Stanford professor Chelsea Finn is a co-founder.",
+      "source": "https://techcrunch.com/2026/01/30/physical-intelligence-stripe-veteran-lachy-grooms-latest-bet-is-building-silicon-valleys-buzziest-robot-brains",
+      "confidence": "high"
+    },
+    {
+      "id": "openai-inv-pi",
+      "from": "openai",
+      "to": "physical-intelligence",
+      "type": "investment",
+      "year": 2024,
+      "month": 3,
+      "summary": "OpenAI backed Physical Intelligence from its first round and joined its $400M round in November 2024.",
+      "source": "https://www.bloomberg.com/news/articles/2024-03-12/physical-intelligence-is-building-ai-for-robots-backed-by-openai",
+      "confidence": "high"
+    },
+    {
+      "id": "bezos-inv-pi",
+      "from": "bezos-expeditions",
+      "to": "physical-intelligence",
+      "type": "investment",
+      "year": 2024,
+      "month": 11,
+      "summary": "Jeff Bezos was among the leads of the $400M round.",
+      "source": "https://siliconangle.com/2024/11/04/ai-startup-physical-intelligence-raises-400m-create-brain-robot/",
+      "confidence": "high"
+    },
+    {
+      "id": "alphabet-inv-pi",
+      "from": "alphabet",
+      "to": "physical-intelligence",
+      "type": "investment",
+      "year": 2025,
+      "month": 11,
+      "summary": "CapitalG, Alphabet's independent growth fund, led a $600M round at a $5.6B valuation.",
+      "source": "https://www.bloomberg.com/news/articles/2025-11-20/robotics-startup-physical-intelligence-valued-at-5-6-billion-in-new-funding",
+      "confidence": "high"
+    },
+    {
+      "id": "cmu-spinout-skild",
+      "from": "cmu-ri",
+      "to": "skild-ai",
+      "type": "spinout",
+      "year": 2023,
+      "summary": "Carnegie Mellon professors Deepak Pathak and Abhinav Gupta founded Skild AI in Pittsburgh.",
+      "source": "https://www.therobotreport.com/skild-ai-raises-1-4b-building-omni-bodied-robot-skild-brain/",
+      "confidence": "high"
+    },
+    {
+      "id": "meta-people-skild",
+      "from": "meta-fair",
+      "to": "skild-ai",
+      "type": "people",
+      "year": 2023,
+      "summary": "Gupta and Pathak had worked together as researchers at Facebook AI Research before starting Skild.",
+      "source": "https://www.cs.umd.edu/node/26287",
+      "confidence": "high"
+    },
+    {
+      "id": "bezos-inv-skild",
+      "from": "bezos-expeditions",
+      "to": "skild-ai",
+      "type": "investment",
+      "year": 2024,
+      "summary": "Bezos Expeditions joined the $300M Series A, alongside Lightspeed and SoftBank.",
+      "source": "https://analyticsindiamag.com/iit-graduates-founded-robotics-company-skild-ai-raises-300m/",
+      "confidence": "high"
+    },
+    {
+      "id": "softbank-inv-skild",
+      "from": "softbank",
+      "to": "skild-ai",
+      "type": "investment",
+      "year": 2026,
+      "month": 1,
+      "summary": "SoftBank led a round of about $1.4B that valued Skild above $14B.",
+      "source": "https://www.businesswire.com/news/home/20260114335623/en",
+      "confidence": "high"
+    },
+    {
+      "id": "nvidia-inv-skild",
+      "from": "nvidia",
+      "to": "skild-ai",
+      "type": "investment",
+      "year": 2026,
+      "month": 1,
+      "summary": "NVentures, NVIDIA's venture arm, joined the same round.",
+      "source": "https://www.businesswire.com/news/home/20260114335623/en",
+      "confidence": "high"
+    },
+    {
+      "id": "nvidia-skild-factory",
+      "from": "skild-ai",
+      "to": "nvidia",
+      "type": "supplier",
+      "year": 2025,
+      "month": 10,
+      "summary": "Jensen Huang said Skild's software would drive robot automation in NVIDIA's planned Houston GPU factory.",
+      "source": "https://siliconangle.com/2026/01/14/robot-software-startup-skild-ai-raises-1-4b-round-backed-nvidia-jeff-bezos/",
+      "confidence": "medium"
+    },
+    {
+      "id": "openai-people-covariant",
+      "from": "openai",
+      "to": "covariant",
+      "type": "people",
+      "year": 2017,
+      "summary": "Pieter Abbeel, Peter Chen and Rocky Duan had been OpenAI researchers before founding Covariant (first called Embodied Intelligence).",
+      "source": "https://en.wikipedia.org/wiki/Covariant_(company)",
+      "confidence": "high"
+    },
+    {
+      "id": "covariant-people-amazon",
+      "from": "covariant",
+      "to": "amazon",
+      "type": "people",
+      "year": 2024,
+      "month": 8,
+      "summary": "In a 'reverse acquihire', Covariant's three founders and about a quarter of its staff joined Amazon, and Amazon took a non-exclusive licence to its robot foundation models.",
+      "source": "https://www.aboutamazon.com/news/company-news/amazon-covariant-ai-robots",
+      "confidence": "high"
+    },
+    {
+      "id": "openai-figure-collab",
+      "from": "openai",
+      "to": "figure-ai",
+      "type": "partnership",
+      "year": 2024,
+      "month": 2,
+      "summary": "Figure and OpenAI agreed to build next-generation AI models for humanoid robots together.",
+      "source": "https://techcrunch.com/2024/02/29/figure-rides-the-humanoid-robot-hype-wave-to-2-6b-valuation-and-openai-collab/",
+      "confidence": "high"
+    },
+    {
+      "id": "openai-inv-figure",
+      "from": "openai",
+      "to": "figure-ai",
+      "type": "investment",
+      "year": 2024,
+      "month": 2,
+      "summary": "The OpenAI Startup Fund joined Figure's $675M Series B.",
+      "source": "https://techcrunch.com/2024/02/29/figure-rides-the-humanoid-robot-hype-wave-to-2-6b-valuation-and-openai-collab/",
+      "confidence": "high"
+    },
+    {
+      "id": "microsoft-inv-figure",
+      "from": "microsoft",
+      "to": "figure-ai",
+      "type": "investment",
+      "year": 2024,
+      "month": 2,
+      "summary": "Microsoft invested in the same Series B, and Figure would run on Azure.",
+      "source": "https://www.bloomberg.com/news/articles/2024-02-23/bezos-nvidia-join-openai-microsoft-in-funding-humanoid-robot-startup-figure-ai",
+      "confidence": "high"
+    },
+    {
+      "id": "nvidia-inv-figure",
+      "from": "nvidia",
+      "to": "figure-ai",
+      "type": "investment",
+      "year": 2024,
+      "month": 2,
+      "summary": "NVIDIA invested in Figure's Series B.",
+      "source": "https://www.bloomberg.com/news/articles/2024-02-23/bezos-nvidia-join-openai-microsoft-in-funding-humanoid-robot-startup-figure-ai",
+      "confidence": "high"
+    },
+    {
+      "id": "amazon-inv-figure",
+      "from": "amazon",
+      "to": "figure-ai",
+      "type": "investment",
+      "year": 2024,
+      "month": 2,
+      "summary": "The Amazon Industrial Innovation Fund invested in Figure's Series B.",
+      "source": "https://www.bloomberg.com/news/articles/2024-02-23/bezos-nvidia-join-openai-microsoft-in-funding-humanoid-robot-startup-figure-ai",
+      "confidence": "high"
+    },
+    {
+      "id": "bezos-inv-figure",
+      "from": "bezos-expeditions",
+      "to": "figure-ai",
+      "type": "investment",
+      "year": 2024,
+      "month": 2,
+      "summary": "Jeff Bezos committed money to Figure's Series B through his investment firm.",
+      "source": "https://www.bloomberg.com/news/articles/2024-02-23/bezos-nvidia-join-openai-microsoft-in-funding-humanoid-robot-startup-figure-ai",
+      "confidence": "high"
+    },
+    {
+      "id": "figure-openai-split",
+      "from": "figure-ai",
+      "to": "openai",
+      "type": "rivalry",
+      "year": 2025,
+      "month": 2,
+      "summary": "Figure ended the OpenAI collaboration, citing a major in-house breakthrough. Brett Adcock said the two would now be competitors.",
+      "source": "https://techcrunch.com/2025/02/04/figure-drops-openai-in-favor-of-in-house-models",
+      "confidence": "high"
+    },
+    {
+      "id": "figure-tesla-rivalry",
+      "from": "figure-ai",
+      "to": "tesla-optimus",
+      "type": "rivalry",
+      "year": 2024,
+      "month": 3,
+      "summary": "A public back-and-forth: Elon Musk said 'bring it on' to Figure's backers, and each side keeps pointing at the other's demos.",
+      "source": "https://www.benzinga.com/news/24/03/37416207/elon-musk-says-bring-it-on-to-openai-microsoft-and-bezos-675m-humanoid-robot-venture-pitches-teslas",
+      "confidence": "high"
+    },
+    {
+      "id": "openai-inv-1x",
+      "from": "openai",
+      "to": "1x-technologies",
+      "type": "investment",
+      "year": 2023,
+      "month": 3,
+      "summary": "The OpenAI Startup Fund led 1X's $23.5M round, when the company was still called Halodi Robotics.",
+      "source": "https://1x.tech/discover/1x-rasies-23-5m-in-series-a2-funding-led-by-open-ai",
+      "confidence": "high"
+    },
+    {
+      "id": "meta-people-openai-robotics",
+      "from": "meta-fair",
+      "to": "openai",
+      "type": "people",
+      "year": 2024,
+      "month": 11,
+      "summary": "Caitlin Kalinowski, who led Meta's Orion AR glasses, joined OpenAI to lead robotics and consumer hardware as it rebuilt a robotics team.",
+      "source": "https://www.pymnts.com/personnel/2024/openai-names-meta-augmented-reality-vet-caitlin-kalinowski-head-robotics-project",
+      "confidence": "high"
+    },
+    {
+      "id": "nvidia-parent-gear",
+      "from": "nvidia",
+      "to": "nvidia-gear",
+      "type": "parent",
+      "summary": "GEAR (Generalist Embodied Agent Research) is NVIDIA's robotics foundation-model group, led by Jim Fan and Yuke Zhu.",
+      "source": "https://research.nvidia.com/labs/gear",
+      "confidence": "high"
+    },
+    {
+      "id": "rpl-people-gear",
+      "from": "ut-austin-rpl",
+      "to": "nvidia-gear",
+      "type": "people",
+      "year": 2024,
+      "summary": "Yuke Zhu co-leads GEAR alongside his UT Austin lab, which is why so much of the two groups' work overlaps.",
+      "source": "https://research.nvidia.com/labs/gear",
+      "confidence": "medium"
+    },
+    {
+      "id": "groot-1x",
+      "from": "nvidia-gear",
+      "to": "1x-technologies",
+      "type": "supplier",
+      "year": 2024,
+      "month": 3,
+      "summary": "Named a launch partner for Project GR00T, NVIDIA's humanoid foundation-model platform.",
+      "source": "https://nvidianews.nvidia.com/news/foundation-model-isaac-robotics-platform",
+      "confidence": "high"
+    },
+    {
+      "id": "groot-agility",
+      "from": "nvidia-gear",
+      "to": "agility",
+      "type": "supplier",
+      "year": 2024,
+      "month": 3,
+      "summary": "Named a launch partner for Project GR00T.",
+      "source": "https://nvidianews.nvidia.com/news/foundation-model-isaac-robotics-platform",
+      "confidence": "high"
+    },
+    {
+      "id": "groot-apptronik",
+      "from": "nvidia-gear",
+      "to": "apptronik",
+      "type": "supplier",
+      "year": 2024,
+      "month": 3,
+      "summary": "Named a launch partner for Project GR00T.",
+      "source": "https://nvidianews.nvidia.com/news/foundation-model-isaac-robotics-platform",
+      "confidence": "high"
+    },
+    {
+      "id": "groot-bd",
+      "from": "nvidia-gear",
+      "to": "boston-dynamics",
+      "type": "supplier",
+      "year": 2024,
+      "month": 3,
+      "summary": "Named a launch partner for Project GR00T.",
+      "source": "https://nvidianews.nvidia.com/news/foundation-model-isaac-robotics-platform",
+      "confidence": "high"
+    },
+    {
+      "id": "groot-figure",
+      "from": "nvidia-gear",
+      "to": "figure-ai",
+      "type": "supplier",
+      "year": 2024,
+      "month": 3,
+      "summary": "Named a launch partner for Project GR00T.",
+      "source": "https://nvidianews.nvidia.com/news/foundation-model-isaac-robotics-platform",
+      "confidence": "high"
+    },
+    {
+      "id": "groot-sanctuary",
+      "from": "nvidia-gear",
+      "to": "sanctuary",
+      "type": "supplier",
+      "year": 2024,
+      "month": 3,
+      "summary": "Named a launch partner for Project GR00T.",
+      "source": "https://nvidianews.nvidia.com/news/foundation-model-isaac-robotics-platform",
+      "confidence": "high"
+    },
+    {
+      "id": "groot-unitree",
+      "from": "nvidia-gear",
+      "to": "unitree",
+      "type": "supplier",
+      "year": 2024,
+      "month": 3,
+      "summary": "Named a launch partner for Project GR00T.",
+      "source": "https://nvidianews.nvidia.com/news/foundation-model-isaac-robotics-platform",
+      "confidence": "high"
+    },
+    {
+      "id": "groot-neura",
+      "from": "nvidia-gear",
+      "to": "neura-robotics",
+      "type": "supplier",
+      "year": 2025,
+      "month": 3,
+      "summary": "Given early access to the open GR00T N1 model.",
+      "source": "https://nvidianews.nvidia.com/news/nvidia-isaac-gr00t-n1-open-humanoid-robot-foundation-model-simulation-frameworks",
+      "confidence": "high"
+    },
+    {
+      "id": "newton-gdm",
+      "from": "nvidia-gear",
+      "to": "google-deepmind",
+      "type": "partnership",
+      "year": 2025,
+      "month": 3,
+      "summary": "NVIDIA, Google DeepMind and Disney Research co-develop Newton, an open-source physics engine with MuJoCo-Warp inside, later handed to the Linux Foundation.",
+      "source": "https://www.linuxfoundation.org/press/linux-foundation-announces-contribution-of-newton-by-disney-research-google-deepmind-and-nvidia-to-accelerate-open-robot-learning",
+      "confidence": "high"
+    },
+    {
+      "id": "nvidia-inv-worldlabs",
+      "from": "nvidia",
+      "to": "world-labs",
+      "type": "investment",
+      "year": 2024,
+      "month": 9,
+      "summary": "NVentures joined World Labs' $230M launch funding, which was led by a16z, NEA and Radical Ventures.",
+      "source": "https://news.crunchbase.com/ai/world-labs-launches-a16z-nventures/",
+      "confidence": "high"
+    },
+    {
+      "id": "svl-people-worldlabs",
+      "from": "stanford-svl",
+      "to": "world-labs",
+      "type": "people",
+      "year": 2024,
+      "summary": "Fei-Fei Li co-founded World Labs with Justin Johnson, Christoph Lassner and Ben Mildenhall.",
+      "source": "https://www.worldlabs.ai/about",
+      "confidence": "high"
+    },
+    {
+      "id": "nvidia-inv-dyna",
+      "from": "nvidia",
+      "to": "dyna-robotics",
+      "type": "investment",
+      "year": 2025,
+      "month": 9,
+      "summary": "NVentures joined Dyna's $120M Series A.",
+      "source": "https://www.therobotreport.com/dyna-robotics-closes-120m-funding-round-to-scale-robotics-foundation-model/",
+      "confidence": "high"
+    },
+    {
+      "id": "amazon-inv-dyna",
+      "from": "amazon",
+      "to": "dyna-robotics",
+      "type": "investment",
+      "year": 2025,
+      "month": 9,
+      "summary": "The Amazon Industrial Innovation Fund joined the same round.",
+      "source": "https://www.therobotreport.com/dyna-robotics-closes-120m-funding-round-to-scale-robotics-foundation-model/",
+      "confidence": "high"
+    },
+    {
+      "id": "gdm-people-dyna",
+      "from": "google-deepmind",
+      "to": "dyna-robotics",
+      "type": "people",
+      "year": 2024,
+      "summary": "Co-founder Jason Ma is a former DeepMind (and NVIDIA) researcher. The other co-founders, Lindon Gao and York Yang, had sold Caper AI to Instacart.",
+      "source": "https://fortune.com/2025/03/25/exclusive-instacart-smart-cart-startup-350m-google-deepmind-low-cost-robots/",
+      "confidence": "high"
+    },
+    {
+      "id": "gdm-people-generalist",
+      "from": "google-deepmind",
+      "to": "generalist-ai",
+      "type": "people",
+      "year": 2024,
+      "summary": "Founded by former Google DeepMind researchers Pete Florence (CEO) and Andy Zeng (chief scientist).",
+      "source": "https://www.automate.org/ai/industry-insights/why-generalist-is-starting-with-robotics-hardest-problem/anc",
+      "confidence": "high"
+    },
+    {
+      "id": "bd-people-generalist",
+      "from": "boston-dynamics",
+      "to": "generalist-ai",
+      "type": "people",
+      "year": 2024,
+      "summary": "Third co-founder Andrew Barry came from Boston Dynamics.",
+      "source": "https://www.automate.org/ai/industry-insights/why-generalist-is-starting-with-robotics-hardest-problem/anc",
+      "confidence": "medium"
+    },
+    {
+      "id": "meta-people-ami",
+      "from": "meta-fair",
+      "to": "ami-labs",
+      "type": "people",
+      "year": 2025,
+      "month": 11,
+      "summary": "Yann LeCun left Meta after 12 years to found AMI Labs, a world-model company.",
+      "source": "https://the-decoder.com/yann-lecun-leaves-meta-to-launch-new-ai-startup/",
+      "confidence": "high"
+    },
+    {
+      "id": "meta-ami-partner",
+      "from": "meta-fair",
+      "to": "ami-labs",
+      "type": "partnership",
+      "year": 2025,
+      "month": 11,
+      "summary": "Meta is reported to stay a partner of the new company. The exact terms were not public.",
+      "source": "https://www.engadget.com/ai/metas-chief-ai-scientist-is-leaving-the-company-after-12-years-224325268.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "hf-acq-pollen",
+      "from": "huggingface",
+      "to": "pollen-robotics",
+      "type": "acquisition",
+      "year": 2025,
+      "month": 4,
+      "summary": "Hugging Face bought Pollen Robotics, maker of the Reachy 2 humanoid, to sell open-source robots.",
+      "source": "https://huggingface.co/blog/hugging-face-pollen-robotics-acquisition",
+      "confidence": "high"
+    },
+    {
+      "id": "tesla-people-hf",
+      "from": "tesla-optimus",
+      "to": "huggingface",
+      "type": "people",
+      "year": 2024,
+      "summary": "Hugging Face's robotics team was started by Remi Cadene, formerly an engineer on Tesla's Optimus programme. It went on to build LeRobot.",
+      "source": "https://techcrunch.com/2025/04/14/hugging-face-buys-a-humanoid-robotics-startup",
+      "confidence": "high"
+    },
+    {
+      "id": "amazon-inv-agility",
+      "from": "amazon",
+      "to": "agility",
+      "type": "investment",
+      "year": 2022,
+      "summary": "Agility was one of the first five companies backed by the $1B Amazon Industrial Innovation Fund.",
+      "source": "https://techcrunch.com/2023/10/18/amazon-begins-testing-agilitys-digit-robot-for-warehouse-work/",
+      "confidence": "high"
+    },
+    {
+      "id": "amazon-agility-digit",
+      "from": "amazon",
+      "to": "agility",
+      "type": "partnership",
+      "year": 2023,
+      "month": 10,
+      "summary": "Amazon started testing the Digit humanoid at its robotics R&D site near Seattle.",
+      "source": "https://techcrunch.com/2023/10/18/amazon-begins-testing-agilitys-digit-robot-for-warehouse-work/",
+      "confidence": "high"
+    },
+    {
+      "id": "microsoft-sanctuary",
+      "from": "microsoft",
+      "to": "sanctuary",
+      "type": "partnership",
+      "year": 2024,
+      "month": 5,
+      "summary": "Sanctuary trains its large behavior models on Azure in a research collaboration with Microsoft.",
+      "source": "https://techcrunch.com/2024/05/01/microsoft-taps-sanctuary-ai-for-general-purpose-robot-research",
+      "confidence": "high"
+    },
+    {
+      "id": "microsoft-parent-msr",
+      "from": "microsoft",
+      "to": "microsoft-research",
+      "type": "parent",
+      "summary": "Microsoft Research is the company's research arm.",
+      "source": "https://www.microsoft.com/en-us/research/",
+      "confidence": "high"
+    },
+    {
+      "id": "amazon-parent-far",
+      "from": "amazon",
+      "to": "amazon-far",
+      "type": "parent",
+      "summary": "Amazon FAR (Frontier AI & Robotics) is Amazon's robot-learning research group.",
+      "source": "https://www.amazon.science/",
+      "confidence": "medium"
+    },
+    {
+      "id": "pku-spinout-galbot",
+      "from": "pku",
+      "to": "galbot",
+      "type": "spinout",
+      "year": 2023,
+      "summary": "Galbot was founded by Wang He, a Peking University assistant professor who runs its Embodied Perception and Interaction Lab.",
+      "source": "https://www.thewirechina.com/whos_who/wang-he-%e7%8e%8b%e9%b9%a4/",
+      "confidence": "high"
+    },
+    {
+      "id": "huawei-people-agibot",
+      "from": "huawei",
+      "to": "agibot",
+      "type": "people",
+      "year": 2023,
+      "month": 2,
+      "summary": "Peng Zhihui joined Huawei through its 'Genius Youth' programme, left at the end of 2022 and started AgiBot in February 2023.",
+      "source": "https://www.scmp.com/tech/tech-trends/article/3275069/former-huawei-genius-youth-recruit-launches-humanoid-robots-rival-teslas-optimus",
+      "confidence": "high"
+    },
+    {
+      "id": "agibot-tesla-rivalry",
+      "from": "agibot",
+      "to": "tesla-optimus",
+      "type": "rivalry",
+      "year": 2024,
+      "summary": "AgiBot pitched its humanoids as a Chinese answer to Tesla's Optimus.",
+      "source": "https://www.scmp.com/tech/tech-trends/article/3275069/former-huawei-genius-youth-recruit-launches-humanoid-robots-rival-teslas-optimus",
+      "confidence": "high"
+    },
+    {
+      "id": "unitree-tesla-rivalry",
+      "from": "unitree",
+      "to": "tesla-optimus",
+      "type": "rivalry",
+      "year": 2025,
+      "summary": "Unitree shipped more than 5,500 humanoids in 2025, more than any other maker including Tesla, while Optimus was still pre-production.",
+      "source": "https://www.ynetnews.com/tech-and-digital/article/bjqzlcqvfl",
+      "confidence": "medium"
+    },
+    {
+      "id": "softbank-acq-abb",
+      "from": "softbank",
+      "to": "abb-robotics",
+      "type": "acquisition",
+      "year": 2025,
+      "month": 10,
+      "summary": "SoftBank agreed to buy ABB's robotics business for about $5.4B, calling physical AI its next frontier. The deal still needed regulatory clearance.",
+      "source": "https://www.bloomberg.com/news/articles/2025-10-08/softbank-to-buy-abb-s-robotics-arm-in-5-4-billion-deal",
+      "confidence": "high"
+    }
+  ]
+}

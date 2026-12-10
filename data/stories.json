@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-11",
+  "note": "Narrative chapters for the Stories view, written for RobotEvolve. Markup inside paragraphs: {c:<company id>|text} links a company, {t:<technology id>|text} links a technology, [n] cites the chapter's n-th source. Company ids come from labs.json or companies.json; technology ids from technologies.json.",
+  "about": "These chapters connect the companies and technologies on this site into one story. The idea of telling technology history through the companies that rise and fall with each wave comes from Wu Jun's book On Top of the Tide (浪潮之巅), which did this for the internet era. The text here is our own, and every company fact links to its source.",
+  "stories": [
+    {
+      "id": "google-diaspora",
+      "title": "Google's robotics diaspora",
+      "dek": "Google bought robots, shut programmes down and merged its labs, and the researchers who left now run many of the most valuable robot-AI startups.",
+      "era": "2013 → 2026",
+      "color": "#2a6c91",
+      "cast": ["alphabet", "google-deepmind", "boston-dynamics", "intrinsic", "physical-intelligence", "generalist-ai", "dyna-robotics", "apptronik"],
+      "sections": [
+        { "h": "The first wave: buying robots",
+          "p": [
+            "In 2013 Google X bought {c:boston-dynamics|Boston Dynamics}, the lab famous for robots that could walk and keep their balance [1]. It was a bet on hardware. When Google's robotics push faded, the company was sold to SoftBank in 2017 and then to Hyundai in 2021, three owners in under a decade [1].",
+            "Google kept the software side. Out of X came {c:intrinsic|Intrinsic}, which became an Alphabet company in 2021 to make industrial robots easier to program [2]. Another X project, Everyday Robots, put mobile arms in Google's own offices. In 2023 that team was folded into Google DeepMind robotics [3]."
+          ] },
+        { "h": "The second wave: teaching robots to read",
+          "p": [
+            "The research team kept producing the field's landmark papers. {t:saycan|SayCan} let a language model propose plans while learned value functions ruled out what the robot couldn't do. {t:rt-1|RT-1} showed that one transformer trained on enough real robot data could absorb hundreds of tasks. {t:rt-2|RT-2} then gave the field its name for the next era, the vision-language-action model, or VLA.",
+            "In April 2023 Google merged DeepMind with the Google Brain team into a single unit, {c:google-deepmind|Google DeepMind} [4]. Its robotics line became {t:gemini-robotics|Gemini Robotics}: Gemini itself, taught to act."
+          ] },
+        { "h": "The diaspora",
+          "p": [
+            "Many of the people who built that work left to start companies. Karol Hausman and Brian Ichter, both from Google's robotics research, co-founded {c:physical-intelligence|Physical Intelligence} in 2024 with Sergey Levine and Chelsea Finn [5]. Pete Florence and Andy Zeng, also ex-Google DeepMind, founded {c:generalist-ai|Generalist} [6]. Jason Ma, an ex-DeepMind researcher, co-founded {c:dyna-robotics|Dyna Robotics} [7].",
+            "Each startup took a different bet. Physical Intelligence built {t:pi-0|π0} around a flow-matching action expert. Generalist bet that robots scale with hours of physical interaction ({t:gen-15|GEN-1.5}). Dyna bet on a million hours of human video ({t:dyna-2|Dyna-2})."
+          ] },
+        { "h": "Buying back in",
+          "p": [
+            "Then Alphabet started investing in its former employees' companies. In November 2025 CapitalG, Alphabet's growth fund, led a $600M round in Physical Intelligence at a $5.6B valuation [8]. On hardware, Google DeepMind partnered with humanoid maker {c:apptronik|Apptronik} in December 2024, Google joined Apptronik's $350M round in 2025 [9][10], and in 2026 the two shipped {t:gemini-4-argon|Gemini 4 Argon} together. Intrinsic also came back, moving into Google in 2026 to work alongside DeepMind [11].",
+            "So Google has gone from buying robot hardware, to inventing the VLA, to funding the startups its alumni founded."
+          ] }
+      ],
+      "sources": [
+        "https://spectrum.ieee.org/hyundai-buys-boston-dynamics",
+        "https://www.cnbc.com/2021/07/23/alphabet-intrinsic-robotics-software-company.html",
+        "https://x.company/projects/everyday-robots/",
+        "https://deepmind.google/blog/announcing-google-deepmind/",
+        "https://www.pymnts.com/artificial-intelligence-2/2024/openai-backed-physical-intelligence-aims-to-develop-ai-for-robots/",
+        "https://www.automate.org/ai/industry-insights/why-generalist-is-starting-with-robotics-hardest-problem/anc",
+        "https://fortune.com/2025/03/25/exclusive-instacart-smart-cart-startup-350m-google-deepmind-low-cost-robots/",
+        "https://www.bloomberg.com/news/articles/2025-11-20/robotics-startup-physical-intelligence-valued-at-5-6-billion-in-new-funding",
+        "https://www.therobotreport.com/apptronik-partners-google-deepmind-advance-humanoid-robots-ai/",
+        "https://techcrunch.com/2025/02/13/apptronik-raises-350m-to-build-humanoid-robots-with-help-from-google/",
+        "https://techcrunch.com/2026/02/25/alphabet-owned-robotics-software-company-intrinsic-joins-google"
+      ]
+    },
+    {
+      "id": "vla-wave",
+      "title": "The VLA wave",
+      "dek": "Vision-language-action models went from a Google paper to an open standard anyone could fine-tune in about two years.",
+      "era": "2023 → 2026",
+      "color": "#00b8d4",
+      "cast": ["google-deepmind", "stanford-iris", "berkeley-rail", "tri", "physical-intelligence", "nvidia-gear", "figure-ai", "huggingface"],
+      "sections": [
+        { "h": "A model that reads, sees and acts",
+          "p": [
+            "{t:rt-2|RT-2} (July 2023) had a simple idea: take a vision-language model trained on the web and fine-tune it so that its output text is robot actions. What the model knew about the world from the web then carried over into control. Google called it a VLA, and the name stuck.",
+            "The obstacle was data. No single lab had enough robot data, so {c:google-deepmind|Google DeepMind} and labs at more than 20 institutions pooled theirs into {t:open-x-embodiment|Open X-Embodiment}: 22 robot types, 527 skills [1]. A policy trained on all of it ({t:rt-x|RT-X}) beat each robot's own specialist."
+          ] },
+        { "h": "The academics open it up",
+          "p": [
+            "RT-2 was closed. Academic groups at {c:stanford-iris|Stanford}, {c:berkeley-rail|Berkeley} and CMU released {t:octo|Octo}, and a Stanford-led team with Berkeley, {c:tri|TRI} and others released {t:openvla|OpenVLA}, an open 7B model that beat the much larger RT-2-X and could be fine-tuned on one consumer GPU. Anyone could now build on a VLA.",
+            "Meanwhile the action half improved. {t:act|ACT} showed that predicting chunks of actions rather than one step at a time made fine manipulation work from just 50 demonstrations, and {t:diffusion-policy|Diffusion Policy} generated those chunks by denoising. Both ideas went into the next generation."
+          ] },
+        { "h": "Startups take the lead",
+          "p": [
+            "{c:physical-intelligence|Physical Intelligence} combined the two halves. {t:pi-0|π0} attaches a flow-matching action expert to a VLM, runs at 50 Hz, and was the first VLA to fold laundry end to end. {t:fast-tokenizer|FAST} made the older token approach fast enough to compete, and {t:pi-05|π0.5} moved from new objects to new homes.",
+            "Then the big players followed with their own versions. Google shipped {t:gemini-robotics|Gemini Robotics} (2025). {c:nvidia-gear|NVIDIA} released {t:groot-n1|GR00T N1} openly for humanoids. {c:figure-ai|Figure} unveiled {t:helix|Helix}, controlling a full humanoid upper body at 200 Hz. {c:huggingface|Hugging Face} shrank the idea into {t:smolvla|SmolVLA}, a 450M model that runs on a laptop."
+          ] },
+        { "h": "What comes after",
+          "p": [
+            "By 2026 the leading models were starting to move away from the plain VLA. {t:helix-25|Helix 2.5} dropped the pretrained VLM entirely in favour of human video. NVIDIA's {t:groot-n2|GR00T N2} was rebuilt as a world-action model. The next chapter is about those world models."
+          ] }
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2310.08864v8"
+      ]
+    },
+    {
+      "id": "humanoid-race",
+      "title": "The humanoid race",
+      "dek": "A dozen companies are building human-shaped robots, and their investors, partners and rivals all overlap.",
+      "era": "2021 → 2026",
+      "color": "#ff5252",
+      "cast": ["figure-ai", "tesla-optimus", "openai", "nvidia-gear", "apptronik", "agility", "1x-technologies", "boston-dynamics", "unitree", "amazon"],
+      "sections": [
+        { "h": "The money arrives",
+          "p": [
+            "In February 2024 {c:figure-ai|Figure} raised $675M at a $2.6B valuation. Its investors included Microsoft, NVIDIA, Amazon's industrial fund, Jeff Bezos and OpenAI's startup fund [1]. Figure and {c:openai|OpenAI} also agreed to build humanoid AI models together [1]. OpenAI already had a humanoid bet: its fund had led a 2023 round in {c:1x-technologies|1X} [2].",
+            "A month later NVIDIA introduced Project GR00T with partners covering almost the whole field: 1X, Agility, Apptronik, Boston Dynamics, Figure, Fourier, Sanctuary, Unitree and XPENG [3]. TechCrunch noted that Tesla was missing from the list [4]."
+          ] },
+        { "h": "Partners become rivals",
+          "p": [
+            "The Figure-OpenAI partnership lasted a year. In February 2025 Brett Adcock said Figure was leaving it after a major in-house breakthrough, because frontier language models had become 'the smallest piece of the puzzle' [5]. Figure's {t:helix|Helix} came out that month, and Adcock now called OpenAI a competitor.",
+            "{c:tesla-optimus|Tesla} became the public rival. Elon Musk answered Figure's funding with 'bring it on' [6], and the two companies kept arguing in public over whose demos were staged."
+          ] },
+        { "h": "Everyone needs a brain",
+          "p": [
+            "Most humanoid makers don't build their AI alone. {c:apptronik|Apptronik} partnered with Google DeepMind [7]. {c:agility|Agility} took Amazon's money and tested Digit in its warehouses [8]. {c:boston-dynamics|Boston Dynamics}, now owned by Hyundai, pairs Atlas with {c:tri|Toyota Research Institute}'s Large Behavior Models [9] and the {c:rai-institute|RAI Institute}'s reinforcement learning [10]. The joint study with TRI ({t:lbm|LBM}) found that multitask pretraining helps, though less than headlines claim."
+          ] },
+        { "h": "Price changes the race",
+          "p": [
+            "{c:unitree|Unitree} competed on cost. Its G1 sold for roughly the price of a small car, and in 2025 it shipped more than 5,500 humanoids, more than any other maker including Tesla [11]. By 2026 the race was about who could build humanoids cheaply and in volume as much as whose demo looked best."
+          ] }
+      ],
+      "sources": [
+        "https://techcrunch.com/2024/02/29/figure-rides-the-humanoid-robot-hype-wave-to-2-6b-valuation-and-openai-collab/",
+        "https://1x.tech/discover/1x-rasies-23-5m-in-series-a2-funding-led-by-open-ai",
+        "https://nvidianews.nvidia.com/news/foundation-model-isaac-robotics-platform",
+        "https://techcrunch.com/2024/03/18/nvidia-enlists-humanoid-robotics-biggest-names-for-new-ai-platform-gr00t/",
+        "https://techcrunch.com/2025/02/04/figure-drops-openai-in-favor-of-in-house-models",
+        "https://www.benzinga.com/news/24/03/37416207/elon-musk-says-bring-it-on-to-openai-microsoft-and-bezos-675m-humanoid-robot-venture-pitches-teslas",
+        "https://www.therobotreport.com/apptronik-partners-google-deepmind-advance-humanoid-robots-ai/",
+        "https://techcrunch.com/2023/10/18/amazon-begins-testing-agilitys-digit-robot-for-warehouse-work/",
+        "https://tri.global/news/ai-powered-robot-boston-dynamics-and-toyota-research-institute-takes-key-step-towards-general",
+        "https://bostondynamics.com/news/boston-dynamics-and-the-robotics-ai-institute-partner/",
+        "https://www.ynetnews.com/tech-and-digital/article/bjqzlcqvfl"
+      ]
+    },
+    {
+      "id": "nvidia-shovels",
+      "title": "NVIDIA sells the shovels",
+      "dek": "Instead of building its own robot, NVIDIA supplies the chips, the simulators, the open models and the money the rest of the field runs on.",
+      "era": "2021 → 2026",
+      "color": "#76b900",
+      "cast": ["nvidia", "nvidia-gear", "ut-austin-rpl", "figure-ai", "skild-ai", "world-labs", "dyna-robotics", "google-deepmind", "intrinsic"],
+      "sections": [
+        { "h": "The simulator",
+          "p": [
+            "Robot learning first ran into NVIDIA through simulation. {t:isaac-gym|Isaac Gym} (2021) ran physics and the neural network on the same GPU across thousands of parallel environments, and training times fell by orders of magnitude. Reinforcement learning for legged robots and dexterous hands took off on top of it, and {t:eureka|Eureka} later had a language model write the reward functions.",
+            "In 2025 NVIDIA, {c:google-deepmind|Google DeepMind} and Disney Research announced Newton, an open physics engine with DeepMind's MuJoCo-Warp inside, and handed it to the Linux Foundation [1]. Even NVIDIA's closest competitor in robot AI contributed to the shared simulator."
+          ] },
+        { "h": "The models",
+          "p": [
+            "{c:nvidia-gear|GEAR}, the lab co-led by Jim Fan and Yuke Zhu [2], gives away models that would otherwise be a product. {t:cosmos|Cosmos} is a set of open world models trained on tens of millions of hours of video, meant to generate training data. {t:groot-n1|GR00T N1} was an openly released humanoid foundation model, and {t:dreamzero|DreamZero} made the video model itself the policy, which became {t:groot-n2|GR00T N2}.",
+            "The reason is that every humanoid running GR00T also runs on NVIDIA chips. The 2024 launch partner list covered most of the humanoid field [3]."
+          ] },
+        { "h": "The money",
+          "p": [
+            "Through NVentures and direct deals, NVIDIA invested in {c:figure-ai|Figure} (2024) [4], {c:world-labs|World Labs} (2024) [5], {c:dyna-robotics|Dyna} (2025) [6] and {c:skild-ai|Skild AI} (2026) [7]. Some of these companies compete with GR00T, but all of them train on NVIDIA hardware.",
+            "It is also a customer. Jensen Huang said Skild's software would run robot automation in NVIDIA's planned Houston GPU factory [8], and Alphabet's {c:intrinsic|Intrinsic} built NVIDIA tools into its robot platform [9]."
+          ] }
+      ],
+      "sources": [
+        "https://www.linuxfoundation.org/press/linux-foundation-announces-contribution-of-newton-by-disney-research-google-deepmind-and-nvidia-to-accelerate-open-robot-learning",
+        "https://research.nvidia.com/labs/gear",
+        "https://nvidianews.nvidia.com/news/foundation-model-isaac-robotics-platform",
+        "https://www.bloomberg.com/news/articles/2024-02-23/bezos-nvidia-join-openai-microsoft-in-funding-humanoid-robot-startup-figure-ai",
+        "https://news.crunchbase.com/ai/world-labs-launches-a16z-nventures/",
+        "https://www.therobotreport.com/dyna-robotics-closes-120m-funding-round-to-scale-robotics-foundation-model/",
+        "https://www.businesswire.com/news/home/20260114335623/en",
+        "https://siliconangle.com/2026/01/14/robot-software-startup-skild-ai-raises-1-4b-round-backed-nvidia-jeff-bezos/",
+        "https://techcrunch.com/2024/05/06/alphabet-owned-intrinsic-incorporates-nvidia-tech-into-robotics-platform/"
+      ]
+    },
+    {
+      "id": "world-models",
+      "title": "World models take the wheel",
+      "dek": "Predicting what happens next went from a side tool to the core of the robot's controller, and the field split over whether to predict pixels or something more abstract.",
+      "era": "2018 → 2026",
+      "color": "#ffb300",
+      "cast": ["google-deepmind", "meta-fair", "ami-labs", "nyu-cilvr", "world-labs", "nvidia-gear", "1x-technologies", "agibot"],
+      "sections": [
+        { "h": "Learning in imagination",
+          "p": [
+            "The 2018 {t:world-models|World Models} paper suggested compressing the world into a small learned model and training the policy entirely inside it. {t:dreamer|Dreamer} turned that into a method by learning behaviour from thousands of imagined rollouts. Years later {t:dreamer4|Dreamer 4} trained an agent entirely inside a world model built from offline data, with no environment interaction at all.",
+            "{c:google-deepmind|Google DeepMind}'s {t:genie|Genie} added something new: a world you could step through, learned from internet video that had no action labels at all."
+          ] },
+        { "h": "Pixels or meaning?",
+          "p": [
+            "At Meta, Yann LeCun had argued for years that predicting every pixel is a waste, and that a model should predict in an abstract representation space instead. {t:v-jepa-2|V-JEPA 2} did that and then planned robot actions with only tens of hours of robot data. In late 2025 LeCun left {c:meta-fair|Meta} after 12 years to start {c:ami-labs|AMI Labs}, a company built on this idea [1][2]. {t:leworldmodel|LeWorldModel} later showed a JEPA world model training stably end to end from raw pixels."
+          ] },
+        { "h": "Worlds as a product",
+          "p": [
+            "{c:world-labs|World Labs}, founded by Fei-Fei Li, launched with $230M including NVIDIA money [3]. It sells worlds directly: {t:marble|Marble} turns a prompt or a photo into a 3D space you can walk through, and {t:atlas|Atlas} uses one model for generation, reconstruction and simulation.",
+            "Robot makers mainly use world models as test benches. {c:1x-technologies|1X} used its {t:1x-world-model|world model} to evaluate humanoid policies in imagination instead of on hardware."
+          ] },
+        { "h": "When the world model is the policy",
+          "p": [
+            "The biggest change came in 2026. {t:dreamzero|DreamZero} from {c:nvidia-gear|NVIDIA} predicts future frames and actions together in one transformer, so the model that imagines the future is also the controller. This new class is called world action models. {c:agibot|AgiBot}'s {t:ge-act-2|GE-Act 2} trained one from scratch on manipulation data, and {t:agibot-go3|GO-3} merged AgiBot's policy and world-model lines into one model."
+          ] }
+      ],
+      "sources": [
+        "https://the-decoder.com/yann-lecun-leaves-meta-to-launch-new-ai-startup/",
+        "https://builtin.com/articles/ami-labs-yann-lecun",
+        "https://news.crunchbase.com/ai/world-labs-launches-a16z-nventures/"
+      ]
+    },
+    {
+      "id": "data-bottleneck",
+      "title": "The data bottleneck",
+      "dek": "Language models trained on the whole internet, but robots had no internet of their own, so the field tried several ways to collect one.",
+      "era": "2021 → 2026",
+      "color": "#3c5fa8",
+      "cast": ["stanford-iris", "stanford-realab", "meta-fair", "apple", "nvidia-gear", "figure-ai", "dyna-robotics", "generalist-ai", "agibot", "amazon"],
+      "sections": [
+        { "h": "Teleoperation: humans driving robots",
+          "p": [
+            "The most direct source of training data is a person steering a robot through a task. {c:stanford-iris|Stanford}'s {t:act|ALOHA rig} made this cheap, and {t:mobile-aloha|Mobile ALOHA} put it on wheels. {t:droid|DROID} sent one identical setup to many institutions for variety. {c:agibot|AgiBot} went further and built a fleet for {t:agibot-world|AgiBot World}, more than a million trajectories.",
+            "But teleoperation scales with labour, one robot and one person at a time."
+          ] },
+        { "h": "Taking the robot out of the loop",
+          "p": [
+            "{t:umi|UMI} replaced the robot with a handheld gripper and an action camera, so anyone could collect data anywhere. {c:generalist-ai|Generalist} bet on real physical interaction at industrial scale and trained {t:gen-15|its models} on hundreds of thousands of hours [1]."
+          ] },
+        { "h": "Just watch people",
+          "p": [
+            "The largest source is video of people doing things. {c:meta-fair|Meta}'s {t:ego4d|Ego4D} (2021) made first-person video a realistic option. {c:apple|Apple}'s {t:egodex|EgoDex} added 3D hand tracking. NVIDIA's {t:egoscale|EgoScale} reported a scaling law suggesting that the bottleneck was never robot data at all. {t:lapa|LAPA} showed how to invent actions for video that has no action labels.",
+            "By 2026 companies were collecting video on purpose. {c:figure-ai|Figure}'s {t:figure-index|Index} paid 44,000 people in 108 countries to film their chores, and {c:dyna-robotics|Dyna}'s {t:dyna-2|Dyna-2} pretrained on a million hours of head-mounted video with no robot data at all."
+          ] },
+        { "h": "Buying it",
+          "p": [
+            "Large companies can also buy what they don't have. In 2024 {c:amazon|Amazon} hired Covariant's founders and licensed its robot foundation models, which were built from warehouse picking data [2]."
+          ] }
+      ],
+      "sources": [
+        "https://generalistai.com/blog/nov-04-2025-GEN-0",
+        "https://www.aboutamazon.com/news/company-news/amazon-covariant-ai-robots"
+      ]
+    },
+    {
+      "id": "china-surge",
+      "title": "China's robot surge",
+      "dek": "Chinese companies backed by cheap hardware, big data fleets and public markets went from catching up to topping leaderboards.",
+      "era": "2023 → 2026",
+      "color": "#d9480f",
+      "cast": ["agibot", "huawei", "unitree", "galbot", "pku", "bytedance-seed", "spirit-ai", "robbyant", "shanghai-ai-lab"],
+      "sections": [
+        { "h": "Founders from big companies and universities",
+          "p": [
+            "{c:agibot|AgiBot} was founded in February 2023 by Peng Zhihui, who had joined {c:huawei|Huawei} through its 'Genius Youth' programme [1]. Within two years he said the company could mass-produce humanoids [2]. {c:galbot|Galbot} came out of {c:pku|Peking University}, where founder Wang He runs an embodied-AI lab [3]."
+          ] },
+        { "h": "Cheap hardware",
+          "p": [
+            "{c:unitree|Unitree} turned low prices into volume. Its average humanoid price fell sharply, and it shipped more than 5,500 humanoids in 2025 [4]. In 2026 it listed in Shanghai at about a $9B valuation [5]. Unitree also released {t:unifolm-wla|UnifoLM-WLA}, an open 6B model for arms, hands and legs."
+          ] },
+        { "h": "Data fleets and leaderboards",
+          "p": [
+            "AgiBot's {t:agibot-world|AgiBot World}, built with {c:shanghai-ai-lab|Shanghai AI Lab}, was one of the first million-trajectory real-robot datasets. ByteDance's {t:gr-2|GR-2} pretrained on tens of millions of internet videos. Ant Group's {c:robbyant|Robbyant} released {t:lingbot-vla-2|LingBot-VLA 2} under Apache-2.0, and {c:spirit-ai|Spirit AI}'s {t:spirit-v16|Spirit v1.6} became the first Chinese model to top RoboArena, ahead of NVIDIA's own entries."
+          ] }
+      ],
+      "sources": [
+        "https://www.scmp.com/tech/tech-trends/article/3275069/former-huawei-genius-youth-recruit-launches-humanoid-robots-rival-teslas-optimus",
+        "https://www.scmp.com/tech/tech-trends/article/3291832/former-huawei-genius-youth-recruit-says-new-venture-can-now-mass-produce-humanoid-robots",
+        "https://www.thewirechina.com/whos_who/wang-he-%e7%8e%8b%e9%b9%a4/",
+        "https://www.ynetnews.com/tech-and-digital/article/bjqzlcqvfl",
+        "https://www.automate.org/robotics/industry-insights/unitree-prices-long-awaited-ipo-at-9b/aph"
+      ]
+    },
+    {
+      "id": "open-vs-closed",
+      "title": "Open versus closed",
+      "dek": "The most capable robot brains are closed, but the tools everyone else builds on are increasingly open.",
+      "era": "2023 → 2026",
+      "color": "#7c5cff",
+      "cast": ["huggingface", "pollen-robotics", "tesla-optimus", "stanford-iris", "physical-intelligence", "nvidia-gear", "google-deepmind", "figure-ai"],
+      "sections": [
+        { "h": "A home for open robotics",
+          "p": [
+            "{c:huggingface|Hugging Face} started a robotics team led by Remi Cadene, formerly an engineer on Tesla's Optimus [1]. It released {t:lerobot|LeRobot}, a common dataset format, reference policies and robot arms that cost a few hundred dollars. In 2025 it bought {c:pollen-robotics|Pollen Robotics} to sell open-source humanoids whose code anyone can download [2]."
+          ] },
+        { "h": "Open weights from the labs",
+          "p": [
+            "Academia opened up VLAs with {t:octo|Octo} and {t:openvla|OpenVLA}. {c:physical-intelligence|Physical Intelligence} published the weights of {t:pi-0|π0} even though it is a company. {c:nvidia-gear|NVIDIA} released {t:groot-n1|GR00T N1} and {t:cosmos|Cosmos} openly and gave the Newton simulator to the Linux Foundation [3]."
+          ] },
+        { "h": "The closed frontier",
+          "p": [
+            "The newest models are mostly closed: {t:gemini-robotics-2|Gemini Robotics 2}, {t:helix-25|Helix 2.5}, {t:pi-07|π0.7}. Open projects usually follow, while the closed labs keep their data, their robot fleets and their hardest-won results to themselves. You can filter the Index by Access to see the split for yourself."
+          ] }
+      ],
+      "sources": [
+        "https://techcrunch.com/2025/04/14/hugging-face-buys-a-humanoid-robotics-startup",
+        "https://huggingface.co/blog/hugging-face-pollen-robotics-acquisition",
+        "https://www.linuxfoundation.org/press/linux-foundation-announces-contribution-of-newton-by-disney-research-google-deepmind-and-nvidia-to-accelerate-open-robot-learning"
+      ]
+    },
+    {
+      "id": "follow-the-money",
+      "title": "Follow the money",
+      "dek": "The same few investors show up behind most of the big robot-brain companies.",
+      "era": "2013 → 2026",
+      "color": "#b03d5c",
+      "cast": ["softbank", "bezos-expeditions", "amazon", "hyundai", "openai", "alphabet", "nvidia", "microsoft", "skild-ai", "physical-intelligence", "figure-ai", "boston-dynamics", "abb-robotics"],
+      "sections": [
+        { "h": "The patient owner",
+          "p": [
+            "{c:softbank|SoftBank} has made several big robot bets. It owned {c:boston-dynamics|Boston Dynamics} from 2017 until selling to {c:hyundai|Hyundai} in 2021 [1][2]. In January 2026 it led a round of about $1.4B in {c:skild-ai|Skild AI} that valued the company above $14B [3]. In 2025 it agreed to buy ABB's robotics business for about $5.4B, with Masayoshi Son calling physical AI 'SoftBank's next frontier' [4]."
+          ] },
+        { "h": "Backing several competitors",
+          "p": [
+            "{c:bezos-expeditions|Jeff Bezos} invested personally in {c:figure-ai|Figure} [5], {c:physical-intelligence|Physical Intelligence} [6] and Skild AI [3], three companies competing to build the same thing. {c:amazon|Amazon}'s Industrial Innovation Fund backed Agility, Figure and Dyna, and the company hired Covariant's founders [7]. {c:nvidia|NVIDIA} and {c:microsoft|Microsoft} appear on several of the same funding rounds [5]."
+          ] },
+        { "h": "From partner to investor",
+          "p": [
+            "{c:openai|OpenAI} invested in 1X, Figure and Physical Intelligence before restarting its own robotics team. {c:alphabet|Alphabet} sold its robot hardware and later bought back in through funding, leading Physical Intelligence's 2025 round at $5.6B [8].",
+            "On the company map, switch on only the Investment lines to see how much of the field depends on these few backers."
+          ] }
+      ],
+      "sources": [
+        "https://spectrum.ieee.org/hyundai-buys-boston-dynamics",
+        "https://www.therobotreport.com/its-official-boston-dynamics-is-joining-hyundai/",
+        "https://www.businesswire.com/news/home/20260114335623/en",
+        "https://www.bloomberg.com/news/articles/2025-10-08/softbank-to-buy-abb-s-robotics-arm-in-5-4-billion-deal",
+        "https://www.bloomberg.com/news/articles/2024-02-23/bezos-nvidia-join-openai-microsoft-in-funding-humanoid-robot-startup-figure-ai",
+        "https://siliconangle.com/2024/11/04/ai-startup-physical-intelligence-raises-400m-create-brain-robot/",
+        "https://www.aboutamazon.com/news/company-news/amazon-covariant-ai-robots",
+        "https://www.bloomberg.com/news/articles/2025-11-20/robotics-startup-physical-intelligence-valued-at-5-6-billion-in-new-funding"
+      ]
+    }
+  ]
+}

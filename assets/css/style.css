@@ -676,7 +676,7 @@ button.mchip:hover { background: color-mix(in srgb, var(--c, var(--accent)) 16%,
 .dt-new b { color: var(--ink); font-weight: 600; }
 
 /* ways in */
-.ways { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .way {
   appearance: none; text-align: left; cursor: pointer; color: var(--ink);
   display: flex; flex-direction: column; gap: 8px;
@@ -1091,4 +1091,9 @@ button.mchip:hover { background: color-mix(in srgb, var(--c, var(--accent)) 16%,
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* story diagram: keep company names legible when the figure is scaled down on phones */
+@media (max-width: 600px) {
+  .story-diagram svg text { font-size: 19px; }
 }

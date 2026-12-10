@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-11",
+  "note": "Plain-language explainers for the Learn view. 'methods' and 'cats' link a lesson to the technologies that use the idea (method ids from technologies.json). 'demo' names an interactive widget in assets/js/demos.js, and 'diagram' names a static one.",
+  "lessons": [
+    {
+      "id": "vla",
+      "title": "What is a VLA?",
+      "icon": "🧠",
+      "tag": "Vision · Language · Action",
+      "one": "A vision-language-action model looks at camera images, reads an instruction, and outputs robot movements, all from one neural network.",
+      "analogy": "Think of a chatbot that has read most of the internet. A VLA is that chatbot given eyes and hands: instead of replying with words, it replies with where to move the arm next.",
+      "demo": "vla",
+      "sections": [
+        { "h": "How it works, step by step",
+          "steps": [
+            "Camera images are cut into small patches and turned into tokens, the same way a language model turns words into tokens.",
+            "The instruction ('put the cup in the sink') is turned into tokens too.",
+            "A large vision-language model, pretrained on billions of web images and sentences, reads both together. It already knows what a cup and a sink look like.",
+            "An action head turns the model's output into motor commands: arm positions, gripper open or closed, a few times a second or many times a second."
+          ] },
+        { "h": "Why it was a breakthrough",
+          "p": [
+            "Older robot policies learned everything from robot data, which is scarce, so they only understood the objects they had been trained on. A VLA borrows the web knowledge of a vision-language model, so it can follow instructions about objects and ideas it has never seen a robot handle.",
+            "The trade-off is speed and size. Billion-parameter models are slow, so newer VLAs split the work: a big 'thinking' model plans slowly, and a small fast 'action expert' moves the arm 50 to 200 times a second."
+          ] }
+      ],
+      "methods": ["vlm-backbone", "ar-tokens", "web-vl", "hierarchical"],
+      "cats": ["vla"]
+    },
+    {
+      "id": "chunking",
+      "title": "Action chunking",
+      "icon": "🎬",
+      "tag": "Predict a little of the future, not one step",
+      "one": "Instead of choosing one tiny movement at a time, the policy predicts a short sequence of movements, a chunk, and carries it out smoothly.",
+      "analogy": "Signing your name one millimetre at a time, re-thinking after each millimetre, comes out shaky. Planning the whole stroke and then drawing it comes out smooth. Chunking gives a robot the second habit.",
+      "demo": "chunking",
+      "sections": [
+        { "h": "The problem it fixes",
+          "p": [
+            "Human demonstrations are messy: people pause, hesitate and change their minds. A policy that predicts one step at a time copies that hesitation, and its small errors add up. It drifts a little, sees something unfamiliar, and drifts more.",
+            "Predicting a chunk of, say, 50 future steps forces the model to commit to a coherent motion. Fewer decisions means fewer chances to drift, and averaging overlapping chunks smooths the result further."
+          ] },
+        { "h": "Where you see it",
+          "p": [
+            "ACT, built for the low-cost ALOHA arms, showed that chunking makes fine two-handed manipulation work from just 50 demonstrations. Almost every modern policy now predicts chunks, including diffusion policies, π0 and GR00T. Try the slider above: the longer the chunk, the less the hand wobbles."
+          ] }
+      ],
+      "methods": ["action-chunking"],
+      "cats": []
+    },
+    {
+      "id": "diffusion",
+      "title": "Diffusion and flow-matching policies",
+      "icon": "🌫️",
+      "tag": "Draw the motion by removing noise",
+      "one": "The policy starts from random noise and refines it, step by step, into a clean robot trajectory. It is the same trick image generators use to draw pictures.",
+      "analogy": "A sculptor starts with a rough block and chips away until a statue appears. A diffusion policy starts with a scribble of random motion and nudges it, a little each step, until it becomes a smooth path to the cup.",
+      "demo": "diffusion",
+      "sections": [
+        { "h": "Why not just predict the answer directly?",
+          "p": [
+            "Often there is more than one right way to do a task. You can go around the left of the bowl or the right. A model trained to predict one average answer goes straight through the middle and hits the bowl. Diffusion learns the whole spread of good answers and then commits to one of them.",
+            "In training, the model sees a real demonstration with noise added and learns to predict that noise. At run time it starts from pure noise and repeatedly removes what it predicts is noise."
+          ] },
+        { "h": "Flow matching: the shortcut",
+          "p": [
+            "Flow matching learns a velocity, a direction to move the noisy trajectory in, along an almost straight line from noise to data. Straighter paths need fewer steps, which matters when the robot needs a new chunk 50 times a second. π0 popularised the flow-matching 'action expert', and it is now the default in large VLAs. Switch the demo between the two and compare how many steps each needs."
+          ] }
+      ],
+      "methods": ["diffusion", "flow-matching", "dit"],
+      "cats": []
+    },
+    {
+      "id": "world-models",
+      "title": "World models and world action models",
+      "icon": "🔮",
+      "tag": "Imagine before you act",
+      "one": "A world model predicts what will happen next if the robot does something. A world action model goes further: predicting the future and choosing the action are the same model.",
+      "analogy": "Before pouring coffee you briefly picture the cup filling up and stop before it spills. A world model gives a robot that ability to picture the result in its head before acting.",
+      "demo": "worldmodel",
+      "sections": [
+        { "h": "Three ways to use an imagined future",
+          "steps": [
+            "Plan: imagine several possible action sequences, score where each one ends up, and carry out the best (MPC-style planning, as in V-JEPA 2).",
+            "Practise: train the policy entirely inside the imagined world, which costs nothing and breaks nothing (the Dreamer line).",
+            "Test: replay a policy inside the world model to estimate its success before risking real hardware (1X's world model)."
+          ] },
+        { "h": "Pixels or ideas?",
+          "p": [
+            "Some world models predict actual video frames (Genie, Cosmos). Others predict in an abstract 'meaning space', which skips details like wallpaper texture that don't matter for the task (the JEPA family championed by Yann LeCun). The trade-off is that pixels are easy to check but expensive, while abstract predictions are efficient but harder to inspect."
+          ] },
+        { "h": "When the imagination is the controller",
+          "p": [
+            "In 2026 world action models such as DreamZero and GR00T N2 merged the two jobs: one transformer predicts the future frames and the actions together. A model trained on enormous amounts of video already knows a lot about how the world moves, and that knowledge carries over into control."
+          ] }
+      ],
+      "methods": ["latent-dynamics", "video-model", "imagination", "planning"],
+      "cats": ["world-model", "wam"]
+    },
+    {
+      "id": "il-rl",
+      "title": "Imitation vs reinforcement learning",
+      "icon": "🎯",
+      "tag": "Copy a teacher, or learn from trial and error",
+      "one": "Imitation learning copies what a human demonstrated. Reinforcement learning tries things, gets a score, and keeps what worked. The best robots now use both.",
+      "analogy": "Learning to cook from a recipe video is imitation: quick, but you're stuck when something goes wrong that the video never showed. Learning by tasting and adjusting is reinforcement: slow and messy, but it can end up better than the recipe.",
+      "diagram": "ilrl",
+      "sections": [
+        { "h": "Imitation learning (behaviour cloning)",
+          "p": [
+            "Collect demonstrations, usually by a person teleoperating the robot, and train the policy to output what the person did. It is simple and stable, and it is how most VLAs start. Its weakness is compounding error: once the robot drifts somewhere the teacher never went, it has no example to follow. DAgger addressed this by asking the teacher to correct the robot's own mistakes."
+          ] },
+        { "h": "Reinforcement learning",
+          "p": [
+            "Define a reward, such as 'object in bin' or 'didn't fall over', and let the robot practise. It discovers behaviours no human showed it, which is why legged robots learned to walk in simulation this way. The difficulties are that the real world is slow and rewards are hard to write down."
+          ] },
+        { "h": "The modern recipe",
+          "p": [
+            "Pretrain by imitation on lots of data, then fine-tune with RL on the robot's own attempts, with a human stepping in when it fails. π0.6 and HIL-SERL follow this pattern, and it roughly doubled throughput on real tasks, the same move that made chatbots useful: imitation first, then feedback."
+          ] }
+      ],
+      "methods": ["behavior-cloning", "online-rl", "offline-rl", "rl-post-training", "human-in-loop", "learned-reward"],
+      "cats": ["il", "rl"]
+    },
+    {
+      "id": "sim2real",
+      "title": "Sim-to-real",
+      "icon": "🎮",
+      "tag": "Train in a video game, work in the world",
+      "one": "Train the robot in simulation, where practice is fast, free and safe, and then transfer what it learned to the real robot.",
+      "analogy": "Pilots train for hours in flight simulators before flying a real plane. The simulator is never perfect, so instructors deliberately throw strange weather and faults at them, and the real plane then feels like just another variation.",
+      "diagram": "sim2real",
+      "sections": [
+        { "h": "The reality gap",
+          "p": [
+            "Simulated friction, lighting, cameras and motors are always a bit wrong. A policy that is perfect in simulation can fail on a real robot because it learned to exploit the simulator's quirks."
+          ] },
+        { "h": "Domain randomisation",
+          "p": [
+            "Instead of making one perfect simulator, make thousands of imperfect ones: random colours, masses, friction, lighting and camera angles. A policy that works across all of them treats the real world as one more variation. OpenAI's Dactyl hand learned to turn a cube this way, and GPU simulators like Isaac Gym made it fast enough to run thousands of worlds at once."
+          ] },
+        { "h": "The new twist",
+          "p": [
+            "Generative models now write the simulations themselves. Gemini 4 Argon watches a single video, builds a physics scene of it, practises there and transfers to the real robot, so creating simulations becomes part of learning."
+          ] }
+      ],
+      "methods": ["sim2real", "simulation", "synthetic"],
+      "cats": ["sim"]
+    },
+    {
+      "id": "human-video",
+      "title": "Learning from human video",
+      "icon": "🎥",
+      "tag": "The largest robot dataset is people",
+      "one": "There are billions of hours of video of people using their hands. If a robot could learn from it, the data shortage would be over. The hard part is that video shows what happened, not which motor commands caused it.",
+      "analogy": "You can learn a lot about tennis by watching matches even though nobody tells you the exact muscle commands. You infer the swing from what you see. Robots are learning to do the same.",
+      "diagram": "humanvideo",
+      "sections": [
+        { "h": "Three ways to get actions out of video",
+          "steps": [
+            "Track the hand: estimate 3D hand and finger positions, then map them onto the robot's gripper (retargeting). Wearable cameras and gloves make this accurate.",
+            "Invent the actions: learn a 'latent action' that explains the change between frames, pretrain on that, and later map it onto real robot actions (LAPA, Genie).",
+            "Co-train: mix human video and a smaller amount of robot data so the shared parts transfer (GR00T's data pyramid)."
+          ] },
+        { "h": "Why 2026 changed things",
+          "p": [
+            "Several groups reported that robot skill keeps improving as you add human video, with no plateau in sight: EgoScale, Dyna-2 and Helix 2.5. Some companies now pay thousands of people to film their chores, as with Figure's Index. If that trend holds, the main limit on robot learning becomes how much video can be collected."
+          ] }
+      ],
+      "methods": ["human-video", "latent-actions", "retargeting", "wearable", "internet-video"],
+      "cats": ["human-data"]
+    }
+  ]
+}

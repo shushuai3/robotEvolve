@@ -49,8 +49,12 @@
     Promise.all([
       fetch('data/technologies.json').then(function (r) { return r.json(); }),
       fetch('data/labs.json').then(function (r) { return r.json(); })
-    ]).then(function (res) {
+    ].concat(['data/companies.json', 'data/relations.json', 'data/stories.json', 'data/learn.json'].map(function (u) {
+      // the reading views are optional: a missing file hides its view instead of breaking the page
+      return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    }))).then(function (res) {
       var t = res[0], l = res[1];
+      DB.extra = { companies: res[2], relations: res[3], stories: res[4], learn: res[5] };
       DB.techs = t.technologies;
       DB.meta = t;
       DB.cats = t.categories;
@@ -85,6 +89,9 @@
       renderLabs();
       initGraph();
       renderMethodFilter();
+      buildCompanies();
+      renderStories();
+      renderLearn();
       renderHome();
       wire();
       show('home');
@@ -200,7 +207,10 @@
     graph: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.2 7.2l7.6 .5M7 8.4l1.5 7.2M16.6 10l-5.8 6.4"/>',
     list: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     timeline: '<path d="M4 12h16"/><circle cx="7" cy="12" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6v4M13 14v4M19 6v4"/>',
-    labs: '<path d="M9 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L15 9V3M8 3h8M7 15h10"/>'
+    labs: '<path d="M9 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L15 9V3M8 3h8M7 15h10"/>',
+    companies: '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><circle cx="12" cy="12" r="3"/><path d="M7.5 12H9M14.5 10.5l2.7-3.8M14.5 13.5l2.7 3.8"/>',
+    stories: '<path d="M4 5.5C6.5 4 9.5 4 12 5.5v14C9.5 18 6.5 18 4 19.5zM12 5.5c2.5-1.5 5.5-1.5 8 0v14c-2.5-1.5-5.5-1.5-8 0"/>',
+    learn: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.2 1 2.1h5c0-.9.4-1.7 1-2.1A6 6 0 0 0 12 3z"/>'
   };
   function icon(k) {
     return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" ' +
@@ -270,6 +280,14 @@
         '<div class="bgrid">' + rest.map(cardHtml).join('') + '</div></div></section>';
     }
 
+    /* stories */
+    if (ST.list.length) {
+      h += '<section class="hsec"><div class="hsec-head"><div><div class="kick">The story behind the tech</div>' +
+        '<h2>How the companies connect</h2></div>' +
+        '<button class="morelink" data-goview="stories">All ' + ST.list.length + ' chapters →</button></div>' +
+        '<div class="storyrow">' + ST.list.slice(0, 3).map(storyCard).join('') + '</div></section>';
+    }
+
     /* newest releases (any influence) beside the methods gaining ground */
     var newest = techs.filter(function (t) { return !shown[t.id]; }).slice(0, 8);
     var recent = DB.techs.filter(function (t) { return dateKey(t) > latestKey - 12; });
@@ -312,14 +330,24 @@
           (nw ? '<span class="dt-new">Newest: <b>' + esc(nw.name) + '</b> · ' + when(nw) + '</span>' : '') + '</button>';
       }).join('') + '</div></section>';
 
+    /* learn */
+    if (LE.list.length) {
+      h += '<section class="hsec"><div class="hsec-head"><div><div class="kick">No maths needed</div>' +
+        '<h2>Understand the ideas</h2></div>' +
+        '<button class="morelink" data-goview="learn">All ' + LE.list.length + ' explainers →</button></div>' +
+        '<div class="learn-index">' + LE.list.filter(function (L) { return L.demo; }).slice(0, 4).map(lessonCard).join('') + '</div></section>';
+    }
+
     /* ways in */
     var ways = [
-      ['methods', 'Methods', 'See which techniques, such as diffusion, flow matching and teleoperation, power each domain.'],
+      ['companies', 'Company map', 'Who founded, funded, bought, partnered with or competes with whom, with every link sourced.'],
+      ['stories', 'Stories', 'Short chapters on the people and money behind the breakthroughs.'],
+      ['learn', 'Learn', 'The theory in plain language, with demos you can play with.'],
       ['graph', 'Lineage map', 'An interactive map of every technology and the work it builds on.'],
-      ['timeline', 'Timeline', 'From ALVINN in 1989 to world action models today, year by year.'],
-      ['list', 'Index', 'Filter by domain, method, year and access. Every entry has a full breakdown.']
-    ];
-    h += '<section class="hsec"><div class="hsec-head"><div><div class="kick">Go deeper</div><h2>Four ways to read the field</h2></div></div>' +
+      ['methods', 'Methods', 'See which techniques, such as diffusion, flow matching and teleoperation, power each domain.'],
+      ['timeline', 'Timeline', 'From ALVINN in 1989 to world action models today, year by year.']
+    ].filter(function (w) { return !document.querySelector('.tab[data-view="' + w[0] + '"]').hidden; });
+    h += '<section class="hsec"><div class="hsec-head"><div><div class="kick">Go deeper</div><h2>Ways to explore</h2></div></div>' +
       '<div class="ways">' + ways.map(function (w) {
         return '<button class="way" data-goview="' + w[0] + '"><span class="way-ic">' + icon(w[0]) + '</span>' +
           '<span class="way-t">' + w[1] + ' <span aria-hidden="true">→</span></span><span class="way-d">' + w[2] + '</span></button>';
@@ -331,16 +359,16 @@
     var topLabs = DB.labs.filter(function (l) { return labCount[l.id]; })
       .sort(function (a, b) { return labCount[b.id] - labCount[a.id]; }).slice(0, 14);
     h += '<section class="hsec"><div class="hsec-head"><div><div class="kick">Who is building it</div><h2>Most active labs</h2></div>' +
-      '<button class="morelink" data-goview="labs">All ' + DB.labs.length + ' labs →</button></div>' +
+      '<button class="morelink" data-goview="' + (CO.ready ? 'companies' : 'labs') + '">' + (CO.ready ? 'Open the company map' : 'All ' + DB.labs.length + ' labs') + ' →</button></div>' +
       '<div class="labstrip">' + topLabs.map(function (l) {
-        return '<button class="labpill" data-lab-go="' + esc(l.name) + '">' + esc(l.name.split(' — ')[0]) +
+        return '<button class="labpill" data-lab-go="' + esc(l.id) + '">' + esc(l.name.split(' — ')[0]) +
           '<span>' + labCount[l.id] + '</span></button>';
       }).join('') + '</div></section>';
 
     h += '<section class="hsec cta-band"><div><h2>Never miss a breakthrough.</h2>' +
       '<p>RobotEvolve checks ' + DB.labs.filter(function (l) { return l.priority === 1; }).length +
       ' leading labs weekly and the rest monthly or quarterly. Add a page to your bookmarks, or share a link to any technology with a friend.</p></div>' +
-      '<button class="cta primary" data-goview="graph">Open the map <span aria-hidden="true">→</span></button></section>';
+      '<button class="cta primary" data-goview="' + (CO.ready ? 'companies' : 'graph') + '">' + (CO.ready ? 'Explore the company map' : 'Open the map') + ' <span aria-hidden="true">→</span></button></section>';
 
     $('#home').innerHTML = h;
 
@@ -373,8 +401,17 @@
         if (tgt) root.scrollTo({ top: tgt.offsetTop - 12, behavior: 'smooth' });
         return true;
       }
+      b = e.target.closest('[data-story]');
+      if (b) { openStory(b.dataset.story); return true; }
+      b = e.target.closest('[data-lesson]');
+      if (b) { openLesson(b.dataset.lesson); return true; }
       b = e.target.closest('[data-goview]');
-      if (b) { goView(b.dataset.goview, b.dataset.sort); return true; }
+      if (b) {
+        // a tab's index page, not whichever chapter was open last
+        if (b.dataset.goview === 'stories' && ST.list.length) storyIndex();
+        if (b.dataset.goview === 'learn' && LE.list.length) learnIndex();
+        goView(b.dataset.goview, b.dataset.sort); return true;
+      }
       b = e.target.closest('[data-method-go]');
       if (b) { show('methods'); setMethod(b.dataset.methodGo); return true; }
       b = e.target.closest('[data-cat-go]');
@@ -384,8 +421,9 @@
         return true;
       }
       b = e.target.closest('[data-lab-go]');
+      if (b && CO.ready && CO.graph.byId[b.dataset.labGo]) { openCompany(b.dataset.labGo); return true; }
       if (b) {
-        state.q = b.dataset.labGo; $('#search').value = state.q;
+        state.q = (DB.labById[b.dataset.labGo] || {}).name || b.dataset.labGo; $('#search').value = state.q;
         applyFilters(); goView('list');
         return true;
       }
@@ -487,6 +525,501 @@
       play: function (on) { running = on; if (on) { resize(); loop(); } else cancelAnimationFrame(raf); }
     };
   })();
+
+  /* ============================================================ companies */
+  /* Short labels for the network: lab names carry people and sub-teams in them. */
+  var SHORT = {
+    'berkeley-rail': 'Berkeley RAIL', 'berkeley-autolab': 'Berkeley AUTOLab', 'nvidia-gear': 'NVIDIA GEAR',
+    'ut-austin-rpl': 'UT Austin RPL', 'mit-csail': 'MIT CSAIL', 'tri': 'Toyota Research (TRI)',
+    'stanford-svl': 'Stanford SVL', 'stanford-iris': 'Stanford IRIS', 'stanford-realab': 'Stanford REALab',
+    'nyu-grail': 'NYU GRAIL', 'nyu-cilvr': 'NYU CILVR', 'amazon-far': 'Amazon FAR', 'meta-fair': 'Meta FAIR',
+    'tesla-optimus': 'Tesla Optimus', 'agibot': 'AgiBot', 'galbot': 'Galbot', 'x-square': 'X Square',
+    'ai2': 'Ai2', 'huggingface': 'Hugging Face', 'physical-intelligence': 'Physical Intelligence',
+    'google-deepmind': 'Google DeepMind', 'cmu-ri': 'CMU Robotics', 'uw': 'Univ. of Washington',
+    'columbia-crl': 'Columbia', 'ucsd-su': 'UC San Diego', 'eth-rsl': 'ETH Zurich', 'tud-ias': 'TU Darmstadt',
+    'imperial-robot-learning': 'Imperial College', 'hku-mmlab': 'HKU MMLab', 'ntu-pine': 'NTU PINE',
+    'shanghai-ai-lab': 'Shanghai AI Lab', 'tsinghua-air': 'Tsinghua', 'microsoft-research': 'Microsoft Research',
+    'rai-institute': 'RAI Institute', 'bytedance-seed': 'ByteDance Seed', 'robbyant': 'Robbyant (Ant)',
+    'apple': 'Apple', 'opendrivelab': 'OpenDriveLab', 'soochow-u': 'Soochow Univ.', 'georgia-tech': 'Georgia Tech',
+    'freiburg': 'Freiburg', 'kaist': 'KAIST', 'pku': 'Peking Univ.', 'ustc': 'USTC', 'openai': 'OpenAI'
+  };
+  var CO = { ready: false, byId: {}, nodes: [], edges: [], kinds: [], kindById: {}, types: [], typeById: {},
+             years: [2010, 2026], graph: null, sel: null, typeOn: {}, year: 9999 };
+  var DIRECTED = { people: 1, spinout: 1, investment: 1, acquisition: 1, supplier: 1, parent: 1 };
+
+  function coLabel(id) {
+    var c = CO.byId[id];
+    return c ? c.label : id;
+  }
+
+  function buildCompanies() {
+    var cj = DB.extra.companies, rj = DB.extra.relations;
+    if (!cj || !rj || !window.CompanyGraph) {
+      document.querySelectorAll('[data-view="companies"]').forEach(function (b) { b.hidden = true; });
+      return;
+    }
+    CO.kinds = cj.kinds || [];
+    CO.kinds.forEach(function (k) { CO.kindById[k.id] = k; });
+    CO.types = rj.types || [];
+    CO.types.forEach(function (t) { CO.typeById[t.id] = t; CO.typeOn[t.id] = true; });
+    var prof = {};
+    (cj.companies || []).forEach(function (c) { prof[c.id] = c; });
+
+    // every lab, plus profile-only entries (investors, parents)
+    var ents = {};
+    DB.labs.forEach(function (l) {
+      var p = prof[l.id] || {};
+      ents[l.id] = {
+        id: l.id, name: l.name, label: SHORT[l.id] || p.name || l.name.split(' — ')[0].split(' (')[0].split(' / ')[0],
+        kind: p.kind || (cj.default_kind || {})[l.type] || 'startup', country: l.country, lab: l, p: p
+      };
+    });
+    (cj.companies || []).forEach(function (c) {
+      if (ents[c.id]) return;
+      ents[c.id] = { id: c.id, name: c.name || c.id, label: c.name || c.id, kind: c.kind || 'startup', country: c.country, p: c };
+    });
+    Object.keys(ents).forEach(function (id) {
+      var e = ents[id];
+      e.techs = DB.techs.filter(function (t) { return (t.orgs || []).indexOf(id) !== -1; })
+        .sort(function (a, b) { return dateKey(b) - dateKey(a); });
+      e.rels = [];
+    });
+
+    // typed relations
+    var edges = [];
+    (rj.relations || []).forEach(function (r) {
+      if (!ents[r.from] || !ents[r.to] || !CO.typeById[r.type]) return;
+      var t = CO.typeById[r.type];
+      var e = { id: r.id, a: r.from, b: r.to, type: r.type, year: r.year, color: t.color, dash: t.dash, directed: !!DIRECTED[r.type], rel: r };
+      edges.push(e);
+      ents[r.from].rels.push(e); ents[r.to].rels.push(e);
+    });
+    // co-authorship, derived from technologies that list more than one org
+    var pair = {};
+    DB.techs.forEach(function (t) {
+      var o = (t.orgs || []).filter(function (x) { return ents[x]; });
+      for (var i = 0; i < o.length; i++) for (var j = i + 1; j < o.length; j++) {
+        var a = o[i] < o[j] ? o[i] : o[j], b = o[i] < o[j] ? o[j] : o[i], k = a + '|' + b;
+        if (!pair[k]) pair[k] = { a: a, b: b, techs: [], year: t.year };
+        pair[k].techs.push(t);
+        pair[k].year = Math.min(pair[k].year, t.year);
+      }
+    });
+    var rt = CO.typeById.research || { color: '#9aa59e', dash: [] };
+    Object.keys(pair).forEach(function (k) {
+      var p = pair[k];
+      var e = { id: 'research:' + k, a: p.a, b: p.b, type: 'research', year: p.year, weight: p.techs.length,
+                color: rt.color, dash: rt.dash, techs: p.techs };
+      edges.push(e);
+      ents[p.a].rels.push(e); ents[p.b].rels.push(e);
+    });
+    // parallel edges between one pair bend apart
+    var group = {};
+    edges.forEach(function (e) {
+      var k = e.a < e.b ? e.a + '|' + e.b : e.b + '|' + e.a;
+      (group[k] = group[k] || []).push(e);
+    });
+    Object.keys(group).forEach(function (k) { group[k].forEach(function (e, i) { e.k = i; e.kn = group[k].length; }); });
+
+    var nodes = Object.keys(ents).map(function (id) { return ents[id]; }).filter(function (e) { return e.rels.length; });
+    var minY = 9999, maxY = 0;
+    nodes.forEach(function (e) {
+      var ys = e.rels.map(function (r) { return r.year; }).filter(function (y) { return y; });
+      if (e.p.founded) ys.push(e.p.founded);
+      e.first = ys.length ? Math.min.apply(null, ys) : 0;
+      e.color = (CO.kindById[e.kind] || {}).color || '#888';
+      e.r = Math.min(24, e.techs.length ? 5 + Math.sqrt(e.techs.length) * 2.6 : (e.kind === 'investor' || e.kind === 'bigtech' ? 9 : 6));
+      e.degree = e.rels.filter(function (r) { return r.type !== 'research'; }).length;
+      ys.forEach(function (y) { minY = Math.min(minY, y); maxY = Math.max(maxY, y); });
+    });
+    CO.byId = ents; CO.nodes = nodes; CO.edges = edges;
+    CO.years = [Math.max(2000, minY), maxY];
+    CO.year = CO.years[1];
+    CO.ready = true;
+    renderCompaniesView();
+  }
+
+  function renderCompaniesView() {
+    var wrap = $('#companies');
+    var counts = {};
+    CO.edges.forEach(function (e) { counts[e.type] = (counts[e.type] || 0) + 1; });
+    var dash = function (d) { return (d || []).join(' '); };
+    wrap.innerHTML =
+      '<div class="co-stage">' +
+        '<div class="co-bar"><h2>Who builds robot intelligence</h2><div class="co-legend">' +
+        CO.types.filter(function (t) { return counts[t.id]; }).map(function (t) {
+          return '<button class="rtype" aria-pressed="true" data-rtype="' + esc(t.id) + '" title="' + esc(t.blurb || '') + '">' +
+            '<svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="' + esc(t.color) +
+            '" stroke-width="2.5" stroke-dasharray="' + esc(dash(t.dash)) + '"/></svg>' + esc(t.name) +
+            '<span class="n">' + counts[t.id] + '</span></button>';
+        }).join('') + '</div>' +
+        '<div class="co-year"><button class="co-play" id="co-play" title="Watch the network grow" aria-label="Play the years">▶</button>' +
+        '<span>Up to</span><input type="range" id="co-year" min="' + CO.years[0] + '" max="' + CO.years[1] + '" value="' + CO.years[1] + '" aria-label="Show relationships up to this year">' +
+        '<b id="co-year-v">' + CO.years[1] + '</b></div></div>' +
+        '<canvas id="co-canvas" aria-label="Network of robot and AI companies"></canvas>' +
+        '<div class="co-kinds">' + CO.kinds.map(function (k) {
+          return '<span><i style="background:' + esc(k.color) + '"></i>' + esc(k.name) + '</span>';
+        }).join('') + '<span style="color:var(--ink-3)">· size = technologies on this site</span></div>' +
+        '<div class="co-hint">scroll to zoom · drag to pan · click a company</div>' +
+      '</div>' +
+      '<aside class="co-side"><div class="panel-body" id="co-panel"></div></aside>';
+
+    CO.graph = new CompanyGraph($('#co-canvas'), {
+      onSelect: function (id) { openCompany(id); },
+      onBlank: function () { openCompany(null); }
+    });
+    CO.graph.setData(CO.nodes, CO.edges);
+
+    wrap.querySelectorAll('.rtype').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.dataset.rtype;
+        // a click on an all-on legend isolates that type; after that, clicks toggle
+        var allOn = CO.types.every(function (t) { return CO.typeOn[t.id]; });
+        if (allOn) { CO.types.forEach(function (t) { CO.typeOn[t.id] = t.id === id; }); }
+        else {
+          CO.typeOn[id] = !CO.typeOn[id];
+          if (!CO.types.some(function (t) { return CO.typeOn[t.id]; })) CO.types.forEach(function (t) { CO.typeOn[t.id] = true; });
+        }
+        wrap.querySelectorAll('.rtype').forEach(function (x) { x.setAttribute('aria-pressed', String(!!CO.typeOn[x.dataset.rtype])); });
+        CO.graph.setTypes(CO.typeOn);
+      });
+    });
+    var yr = $('#co-year');
+    var setYear = function (y) { CO.year = y; yr.value = y; $('#co-year-v').textContent = y; CO.graph.setYear(y); };
+    yr.addEventListener('input', function () { setYear(+yr.value); });
+    var playing = null;
+    $('#co-play').addEventListener('click', function () {
+      var btn = this;
+      if (playing) { clearInterval(playing); playing = null; btn.textContent = '▶'; return; }
+      var y = CO.years[0];
+      btn.textContent = '❚❚';
+      setYear(y);
+      playing = setInterval(function () {
+        y++;
+        if (y > CO.years[1]) { clearInterval(playing); playing = null; btn.textContent = '▶'; return; }
+        setYear(y);
+      }, 650);
+    });
+    $('#co-panel').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-co]');
+      if (b) { openCompany(b.dataset.co); return; }
+      b = e.target.closest('[data-goto]');
+      if (b) { openTech(b.dataset.goto); return; }
+      b = e.target.closest('[data-story]');
+      if (b) { openStory(b.dataset.story); return; }
+      b = e.target.closest('[data-co-reset]');
+      if (b) openCompany(null);
+    });
+    companyPanel(null);
+  }
+
+  var REL_TEXT = {
+    people:      ['People went on to found or lead', 'Founders or leaders came from'],
+    spinout:     ['Spun out', 'Spun out of'],
+    investment:  ['Invested in', 'Backed by'],
+    acquisition: ['Acquired', 'Acquired by'],
+    partnership: ['Partnered with', 'Partnered with'],
+    supplier:    ['Supplies the platform for', 'Builds on the platform of'],
+    rivalry:     ['Rivals', 'Rivals'],
+    parent:      ['Parent of', 'Part of']
+  };
+
+  function companyPanel(id) {
+    var P = $('#co-panel');
+    if (!P) return;
+    var e = id && CO.byId[id];
+    if (!e) {
+      var top = CO.nodes.slice().sort(function (a, b) { return b.degree - a.degree || b.techs.length - a.techs.length; }).slice(0, 12);
+      var typed = CO.edges.filter(function (x) { return x.type !== 'research'; }).length;
+      var research = CO.edges.length - typed;
+      P.innerHTML = '<div class="co-empty"><div class="kick">The company map</div>' +
+        '<h3>' + CO.nodes.length + ' companies and labs, ' + typed + ' sourced relationships</h3>' +
+        '<p>Who founded whom, who paid for whom, who partnered and who fell out. Every line links to its source. ' +
+        'Grey lines are the ' + research + ' research collaborations found in this site\'s technology entries.</p>' +
+        '<ol><li>Click a line type above to show only that kind.</li><li>Press ▶ to watch the network grow year by year.</li>' +
+        '<li>Click a company for its story, its deals and its technologies.</li></ol>' +
+        '<div class="co-sect"><h4>Most connected</h4><ul class="co-top">' + top.map(function (n) {
+          return '<li><button data-co="' + esc(n.id) + '"><i style="background:' + esc(n.color) + '"></i>' + esc(n.label) +
+            '<span class="n">' + n.degree + ' ties</span></button></li>';
+        }).join('') + '</ul></div>' +
+        (ST.list.length ? '<div class="co-sect"><h4>Read the story</h4><ul class="co-top">' +
+          ST.list.slice(0, 5).map(function (s) {
+            return '<li><button data-story="' + esc(s.id) + '"><i style="background:' + esc(s.color) + '"></i>' + esc(s.title) + '</button></li>';
+          }).join('') + '</ul></div>' : '') + '</div>';
+      return;
+    }
+    var k = CO.kindById[e.kind] || {};
+    var p = e.p || {};
+    var h = '<button class="btn" data-co-reset style="margin-bottom:14px">← All companies</button>' +
+      '<div class="co-type" style="color:' + esc(k.color) + '"><i style="background:' + esc(k.color) + '"></i>' + esc(k.name || e.kind) + '</div>' +
+      '<h3>' + esc(p.name || (e.lab ? e.lab.name : e.name)) + '</h3>';
+    h += '<dl class="co-facts">' +
+      (p.founded ? '<dt>Founded</dt><dd>' + p.founded + '</dd>' : '') +
+      (p.founders && p.founders.length ? '<dt>Founders</dt><dd>' + p.founders.map(esc).join(', ') + '</dd>' : '') +
+      (p.hq ? '<dt>Based in</dt><dd>' + esc(p.hq) + '</dd>' : '') +
+      (e.country ? '<dt>Country</dt><dd>' + esc(e.country) + '</dd>' : '') +
+      '<dt>On this site</dt><dd>' + e.techs.length + ' technolog' + (e.techs.length === 1 ? 'y' : 'ies') + '</dd></dl>';
+    var story = p.story || (e.lab && e.lab.notes);
+    if (story) h += '<p>' + esc(story) + '</p>';
+    if (p.sources && p.sources.length)
+      h += '<p style="font-size:12px;margin-top:6px">Sources: ' + p.sources.map(function (u, i) {
+        return '<a class="src" style="color:var(--accent)" href="' + esc(u) + '" target="_blank" rel="noopener">[' + (i + 1) + ']</a>';
+      }).join(' ') + '</p>';
+
+    var typed = e.rels.filter(function (r) { return r.type !== 'research'; })
+      .sort(function (a, b) { return (b.year || 0) - (a.year || 0); });
+    if (typed.length) {
+      h += '<div class="co-sect"><h4>Relationships · ' + typed.length + '</h4><ul class="rel-list">' + typed.map(function (r) {
+        var t = CO.typeById[r.type], mine = r.a === id, other = mine ? r.b : r.a;
+        var verb = (REL_TEXT[r.type] || ['', ''])[mine ? 0 : 1];
+        return '<li class="rel-item"><div class="rh"><span class="rt" style="--rc:' + esc(t.color) + '">' + esc(t.name) + '</span>' +
+          (r.rel.confidence === 'medium' ? '<span class="verify-chip" title="Reported, not fully confirmed">verify</span>' : '') +
+          '<span class="ry">' + (r.year || '') + (r.rel.month ? '.' + String(r.rel.month).padStart(2, '0') : '') + '</span></div>' +
+          '<div>' + esc(verb) + ' <button class="rw" data-co="' + esc(other) + '">' + esc(coLabel(other)) + '</button></div>' +
+          '<div style="color:var(--ink-2)">' + esc(r.rel.summary || '') + '</div>' +
+          '<a class="src" href="' + esc(r.rel.source) + '" target="_blank" rel="noopener">Source ↗</a></li>';
+      }).join('') + '</ul></div>';
+    }
+    var research = e.rels.filter(function (r) { return r.type === 'research'; })
+      .sort(function (a, b) { return b.weight - a.weight; });
+    if (research.length) {
+      h += '<div class="co-sect"><h4>Research together</h4><ul class="rel-list">' + research.map(function (r) {
+        var other = r.a === id ? r.b : r.a;
+        return '<li class="rel-item"><div class="rh"><button class="rw" data-co="' + esc(other) + '">' + esc(coLabel(other)) + '</button>' +
+          '<span class="ry">' + r.weight + ' shared</span></div><div class="rel" style="margin:4px 0 0">' +
+          r.techs.map(function (t) { return '<button data-goto="' + esc(t.id) + '">' + esc(t.name) + '</button>'; }).join('') +
+          '</div></li>';
+      }).join('') + '</ul></div>';
+    }
+    if (e.techs.length) {
+      h += '<div class="co-sect"><h4>Technologies, newest first</h4><ul class="mini-tl">' + e.techs.map(function (t) {
+        var c = DB.catById[t.cat];
+        return '<li style="--c:' + esc(c ? c.color : '') + '"><button data-goto="' + esc(t.id) + '">' + esc(t.name) +
+          '</button><span>' + when(t) + '</span></li>';
+      }).join('') + '</ul></div>';
+    }
+    var stories = ST.list.filter(function (s) { return s.cast.indexOf(id) !== -1; });
+    if (stories.length) {
+      h += '<div class="co-sect"><h4>Appears in</h4><ul class="co-top">' + stories.map(function (s) {
+        return '<li><button data-story="' + esc(s.id) + '"><i style="background:' + esc(s.color) + '"></i>' + esc(s.title) + '</button></li>';
+      }).join('') + '</ul></div>';
+    }
+    P.innerHTML = h;
+    P.scrollTop = 0;
+  }
+
+  function openCompany(id) {
+    if (!CO.ready) return;
+    closeDrawer();
+    if (state.view !== 'companies') show('companies');
+    CO.sel = id && CO.graph.byId[id] ? id : null;
+    // a company that only appears later than the slider's year is brought into view
+    if (CO.sel && CO.graph.byId[id].first > CO.year) {
+      $('#co-year').value = CO.years[1];
+      $('#co-year').dispatchEvent(new Event('input'));
+    }
+    CO.graph.select(CO.sel);
+    if (CO.sel) CO.graph.focusOn(CO.sel);
+    companyPanel(CO.sel);
+    if (CO.sel) setHash('company-' + id); else clearHash('company-');
+  }
+
+  /* ============================================================== stories */
+  var ST = { list: [], byId: {}, about: '' };
+
+  function storyText(s, story) {
+    return esc(s)
+      .replace(/\{c:([a-z0-9-]+)\|([^}]+)\}/g, function (m, id, txt) {
+        return CO.byId[id] ? '<button class="ent" data-co="' + id + '" title="Open on the company map">' + txt + '</button>' : txt;
+      })
+      .replace(/\{t:([a-z0-9-]+)\|([^}]+)\}/g, function (m, id, txt) {
+        return DB.byId[id] ? '<button class="ent tech" data-goto="' + id + '" title="Open the technology">' + txt + '</button>' : txt;
+      })
+      .replace(/\[(\d+)\]/g, function (m, n) {
+        var u = story.sources[+n - 1];
+        return u ? '<sup><a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + esc(u) + '">' + n + '</a></sup>' : m;
+      });
+  }
+
+  function storyCard(s) {
+    return '<button class="scard" data-story="' + esc(s.id) + '" style="--sc:' + esc(s.color) + '">' +
+      '<span class="num">Chapter ' + s.n + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.dek) + '</p>' +
+      '<span class="era">' + esc(s.era) + ' · ' + s.cast.length + ' companies →</span></button>';
+  }
+
+  function renderStories() {
+    var sj = DB.extra.stories;
+    if (!sj) { document.querySelectorAll('[data-view="stories"]').forEach(function (b) { b.hidden = true; }); return; }
+    ST.list = sj.stories; ST.about = sj.about || '';
+    ST.list.forEach(function (s, i) { s.n = i + 1; ST.byId[s.id] = s; });
+    storyIndex();
+    $('#view-stories').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-story]');
+      if (b) { openStory(b.dataset.story); return; }
+      b = e.target.closest('[data-story-index]');
+      if (b) { storyIndex(); clearHash('story-'); $('#view-stories').scrollTop = 0; return; }
+      b = e.target.closest('[data-co]');
+      if (b) { openCompany(b.dataset.co); return; }
+      b = e.target.closest('[data-goto]');
+      if (b) openTech(b.dataset.goto);
+    });
+  }
+
+  function storyIndex() {
+    $('#stories').innerHTML = '<div class="page"><div class="page-head"><div class="kick">Stories</div>' +
+      '<h2>How the robot-AI industry fits together</h2>' +
+      '<p>' + ST.list.length + ' short chapters on the companies, people and money behind the technology. ' +
+      'Click any company or model in the text to open it.</p></div>' +
+      '<div class="story-index">' + ST.list.map(storyCard).join('') + '</div>' +
+      (ST.about ? '<p class="about-line">' + esc(ST.about) + '</p>' : '') + '</div>';
+  }
+
+  /* the companies of a chapter and the sourced relations between them */
+  function storyDiagram(s) {
+    if (!CO.ready) return '';
+    var cast = s.cast.filter(function (id) { return CO.byId[id]; });
+    var inCast = {};
+    cast.forEach(function (id) { inCast[id] = 1; });
+    var rels = CO.edges.filter(function (e) { return e.type !== 'research' && inCast[e.a] && inCast[e.b]; });
+    var W = 700, H = 330, cx = W / 2, cy = H / 2 + 4, R = Math.min(118, 40 + cast.length * 10);
+    var pos = {};
+    cast.forEach(function (id, i) {
+      var a = -Math.PI / 2 + i / cast.length * Math.PI * 2;
+      pos[id] = { x: cx + Math.cos(a) * R * 2.05, y: cy + Math.sin(a) * R };
+    });
+    var g = '<defs>' + CO.types.map(function (t) {
+      return '<marker id="sm-' + t.id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + t.color + '"/></marker>';
+    }).join('') + '</defs>';
+    rels.forEach(function (e) {
+      var a = pos[e.a], b = pos[e.b], t = CO.typeById[e.type];
+      var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, bend = ((e.k || 0) - ((e.kn || 1) - 1) / 2) * 0.25 + 0.08;
+      var qx = mx - dy * bend, qy = my + dx * bend;
+      var len = Math.hypot(b.x - qx, b.y - qy) || 1, ex = b.x - (b.x - qx) / len * 15, ey = b.y - (b.y - qy) / len * 15;
+      g += '<path d="M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + ' Q' + qx.toFixed(1) + ' ' + qy.toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1) +
+        '" fill="none" stroke="' + t.color + '" stroke-width="2" stroke-dasharray="' + (t.dash || []).join(' ') + '"' +
+        (e.directed ? ' marker-end="url(#sm-' + t.id + ')"' : '') + '><title>' + esc(coLabel(e.a) + ' → ' + coLabel(e.b) + ': ' + e.rel.summary) + '</title></path>';
+    });
+    cast.forEach(function (id) {
+      var p = pos[id], n = CO.byId[id], col = (CO.kindById[n.kind] || {}).color || '#888';
+      g += '<g style="cursor:pointer" data-co="' + esc(id) + '"><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="11" fill="' + col + '" stroke="#fff" stroke-width="3"/>' +
+        '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + (p.y < cy ? -18 : 28)).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#101814" ' +
+        'paint-order="stroke" stroke="#fff" stroke-width="4" font-family="Inter, system-ui, sans-serif">' + esc(n.label) + '</text></g>';
+    });
+    var used = {};
+    rels.forEach(function (e) { used[e.type] = 1; });
+    return '<figure class="story-diagram"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Relationships between the companies in this chapter">' + g + '</svg>' +
+      '<figcaption>The companies in this chapter and the sourced relationships between them' +
+      (rels.length ? ': ' + CO.types.filter(function (t) { return used[t.id]; }).map(function (t) {
+        return '<span style="color:' + t.color + ';font-weight:700">' + esc(t.name) + '</span>';
+      }).join(' · ') : '') + '. Click a company to open it on the map.</figcaption></figure>';
+  }
+
+  function openStory(id) {
+    var s = ST.byId[id];
+    if (!s) { show('stories'); return; }
+    closeDrawer();
+    if (state.view !== 'stories') show('stories');
+    var i = ST.list.indexOf(s), prev = ST.list[i - 1], next = ST.list[i + 1];
+    var h = '<div class="story-hero" style="--sc:' + esc(s.color) + '"><div class="story-hero-in">' +
+      '<button class="story-back" data-story-index>← All stories</button>' +
+      '<span class="num">Chapter ' + s.n + ' · ' + esc(s.era) + '</span><h2>' + esc(s.title) + '</h2><p class="dek">' + esc(s.dek) + '</p>' +
+      '<div class="story-cast">' + s.cast.map(function (c) {
+        return CO.byId[c] ? '<button data-co="' + esc(c) + '">' + esc(coLabel(c)) + '</button>' : '';
+      }).join('') + '</div></div></div><article class="story">' + storyDiagram(s);
+    s.sections.forEach(function (sec) {
+      h += '<h3>' + esc(sec.h) + '</h3>' + sec.p.map(function (p) { return '<p>' + storyText(p, s) + '</p>'; }).join('');
+    });
+    h += '<div class="story-sources"><h4>Sources</h4><ol>' + s.sources.map(function (u) {
+      return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\/(www\.)?/, '')) + '</a></li>';
+    }).join('') + '</ol><p class="about-line" style="margin-top:14px">Numbered notes point to these sources. Technology details come from each technology\'s own entry and paper.</p></div>' +
+      '<nav class="story-nav">' +
+      (prev ? '<button data-story="' + esc(prev.id) + '"><small>← Previous</small>' + esc(prev.title) + '</button>' : '<span></span>') +
+      (next ? '<button data-story="' + esc(next.id) + '"><small>Next →</small>' + esc(next.title) + '</button>' : '<button data-story-index><small>Done</small>All stories</button>') +
+      '</nav></article>';
+    $('#stories').innerHTML = h;
+    $('#view-stories').scrollTop = 0;
+    setHash('story-' + id);
+  }
+
+  /* ================================================================ learn */
+  var LE = { list: [], byId: {} };
+
+  function usesLesson(t, L) {
+    return (t.methods || []).some(function (m) { return (L.methods || []).indexOf(m) !== -1; }) ||
+      (L.cats || []).indexOf(t.cat) !== -1;
+  }
+  function lessonTechs(L) {
+    return DB.techs.filter(function (t) { return usesLesson(t, L); })
+      .sort(function (a, b) { return b.impact - a.impact || dateKey(b) - dateKey(a); });
+  }
+  function lessonsFor(t) { return LE.list.filter(function (L) { return usesLesson(t, L); }); }
+
+  function renderLearn() {
+    var lj = DB.extra.learn;
+    if (!lj) { document.querySelectorAll('[data-view="learn"]').forEach(function (b) { b.hidden = true; }); return; }
+    LE.list = lj.lessons;
+    LE.list.forEach(function (L) { LE.byId[L.id] = L; });
+    learnIndex();
+    $('#view-learn').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lesson]');
+      if (b) { openLesson(b.dataset.lesson); return; }
+      b = e.target.closest('[data-learn-index]');
+      if (b) { learnIndex(); clearHash('learn-'); $('#view-learn').scrollTop = 0; return; }
+      b = e.target.closest('[data-goto]');
+      if (b) openTech(b.dataset.goto);
+    });
+  }
+
+  function lessonCard(L) {
+    return '<button class="lcard" data-lesson="' + esc(L.id) + '"><span class="lc-ic" aria-hidden="true">' + esc(L.icon || '') + '</span>' +
+      '<h3>' + esc(L.title) + '</h3><p>' + esc(L.one) + '</p><span class="lc-tag">' +
+      (L.demo ? 'Interactive · ' : '') + lessonTechs(L).length + ' technologies use it →</span></button>';
+  }
+
+  function learnIndex() {
+    $('#learn').innerHTML = '<div class="page"><div class="page-head"><div class="kick">Learn</div>' +
+      '<h2>The ideas behind robot intelligence, explained simply</h2>' +
+      '<p>No maths needed. Each idea comes with an everyday analogy, a picture or a demo you can play with, and the real models that use it.</p></div>' +
+      '<div class="learn-index">' + LE.list.map(lessonCard).join('') + '</div></div>';
+  }
+
+  function openLesson(id) {
+    var L = LE.byId[id];
+    if (!L) { show('learn'); return; }
+    closeDrawer();
+    if (state.view !== 'learn') show('learn');
+    var i = LE.list.indexOf(L), next = LE.list[i + 1];
+    var techs = lessonTechs(L).slice(0, 18);
+    var h = '<div class="page"><div class="lesson"><button class="lesson-back" data-learn-index>← All ideas</button>' +
+      '<div class="kick">' + esc(L.tag || 'Learn') + '</div><h2>' + esc(L.title) + '</h2><p class="one">' + esc(L.one) + '</p>' +
+      '<div class="analogy"><span class="ai" aria-hidden="true">💡</span><div><b>Think of it like this</b><p>' + esc(L.analogy) + '</p></div></div>' +
+      '<div id="lesson-demo"></div>';
+    L.sections.forEach(function (s) {
+      h += '<h3>' + esc(s.h) + '</h3>';
+      if (s.steps) h += '<ol class="steps">' + s.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
+      (s.p || []).forEach(function (p) { h += '<p>' + esc(p) + '</p>'; });
+    });
+    if (techs.length) {
+      h += '<h3>Where it shows up</h3><div class="shows-up">' + techs.map(function (t) {
+        var c = DB.catById[t.cat];
+        return '<button data-goto="' + esc(t.id) + '"><i style="background:' + esc(c ? c.color : '') + '"></i>' + esc(t.name) +
+          '<span class="y">' + t.year + '</span></button>';
+      }).join('') + '</div>';
+    }
+    h += '<nav class="story-nav" style="margin-top:44px"><button data-learn-index><small>← Back</small>All ideas</button>' +
+      (next ? '<button data-lesson="' + esc(next.id) + '"><small>Next idea →</small>' + esc(next.title) + '</button>' : '<span></span>') +
+      '</nav></div></div>';
+    $('#learn').innerHTML = h;
+    if (window.RobotDemos && (L.demo || L.diagram)) RobotDemos.mount($('#lesson-demo'), L.demo || L.diagram);
+    $('#view-learn').scrollTop = 0;
+    setHash('learn-' + id);
+  }
+
+  /* ---------------------------------------------------------- hash links */
+  function setHash(h) { if (location.hash !== '#' + h) history.replaceState(null, '', '#' + h); }
+  function clearHash(prefix) {
+    if (location.hash.indexOf('#' + prefix) === 0) history.replaceState(null, '', location.pathname + location.search);
+  }
 
   /* ------------------------------------------------------------ list view */
   function badge(t) {
@@ -903,6 +1436,12 @@
       body.querySelectorAll('[data-goto]').forEach(function (b) {
         b.addEventListener('click', function () { openTech(b.getAttribute('data-goto')); });
       });
+      body.querySelectorAll('[data-lesson]').forEach(function (b) {
+        b.addEventListener('click', function () { openLesson(b.getAttribute('data-lesson')); });
+      });
+      body.querySelectorAll('[data-co]').forEach(function (b) {
+        b.addEventListener('click', function () { openCompany(b.getAttribute('data-co')); });
+      });
       // a method chip filters the site to everything else that uses that method
       body.querySelectorAll('[data-method]').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -976,6 +1515,17 @@
       h += '</dl></div>';
     }
 
+    var lessons = lessonsFor(t);
+    if (lessons.length)
+      h += '<div class="sect"><h4>Learn the idea</h4><div class="learn-links">' + lessons.map(function (L) {
+        return '<button data-lesson="' + esc(L.id) + '">' + esc((L.icon ? L.icon + ' ' : '') + L.title) + ' →</button>';
+      }).join('') + '</div></div>';
+    var orgBtns = (t.orgs || []).filter(function (o) { return CO.ready && CO.graph.byId[o]; });
+    if (orgBtns.length)
+      h += '<div class="sect"><h4>On the company map</h4><div class="rel">' + orgBtns.map(function (o) {
+        return '<button data-co="' + esc(o) + '">' + esc(coLabel(o)) + ' →</button>';
+      }).join('') + '</div></div>';
+
     if (d.lineage)
       h += '<div class="sect"><h4>Lineage</h4><p>' + esc(d.lineage) + '</p></div>';
 
@@ -1008,11 +1558,19 @@
     $('#drawer').setAttribute('aria-hidden', 'true');
     $('#scrim').classList.remove('open');
     if (graph) graph.select(null);
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    var hid = decodeURIComponent(location.hash.replace(/^#/, ''));
+    if (hid && DB.byId && DB.byId[hid]) history.replaceState(null, '', location.pathname + location.search);
   }
 
   function openFromHash() {
     var id = decodeURIComponent(location.hash.replace(/^#/, ''));
+    var m = /^(company|story|learn)-(.+)$/.exec(id);
+    if (m) {
+      if (m[1] === 'company') { show('companies'); openCompany(m[2]); }
+      else if (m[1] === 'story') openStory(m[2]);
+      else openLesson(m[2]);
+      return;
+    }
     if (id && DB.byId[id]) {
       openTech(id);
       if (graph) graph.focusOn(id);
@@ -1036,6 +1594,11 @@
     // happened on another tab when it comes back into view
     if (v === 'graph' && graph) { graph.resize(); graph.reflowIfNeeded(); }
     if (v === 'methods') renderThreads(threads.list);
+    if (v === 'companies' && CO.graph) {
+      var first = !CO.graph.w;
+      CO.graph.resize();
+      if (first) CO.graph.fit();
+    }
   }
 
   function wire() {
