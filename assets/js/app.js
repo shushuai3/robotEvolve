@@ -8,6 +8,7 @@
   var detailCache = new Map();
   var state = { view: 'home', q: '', cats: new Set(), license: '', method: '', year: 0, sort: 'newest' };
   var graph = null;
+  var WIDE = ['home', 'companies', 'stories', 'learn'];   // views without the filter sidebar
 
   var $ = function (s) { return document.querySelector(s); };
   var el = function (tag, cls, html) {
@@ -1027,8 +1028,8 @@
     document.querySelectorAll('.view').forEach(function (s) {
       s.classList.toggle('active', s.id === 'view-' + v);
     });
-    // the front page is a magazine, not a filtered view: it takes the full width
-    $('#app').classList.toggle('home', v === 'home');
+    // the reading views are magazines, not filtered views: they take the full width
+    $('#app').classList.toggle('wide', WIDE.indexOf(v) !== -1);
     heroNet.play(v === 'home');
     $('#sort-group').style.display = (v === 'graph' || v === 'labs') ? 'none' : '';
     // a hidden canvas measures 0, so the graph only learns about a resize that

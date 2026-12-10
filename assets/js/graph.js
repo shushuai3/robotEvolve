@@ -467,7 +467,7 @@
         if (sx < -80 || sx > self.w + 80 || sy < -20 || sy > self.h + 20) continue;
 
         var big = n.impact >= 5;
-        ctx.font = (big ? '600 12px ' : '500 11px ') + '"JetBrains Mono", ui-monospace, monospace';
+        ctx.font = (big ? "700 12.5px " : "500 11.5px ") + "Inter, system-ui, sans-serif";
         var key = big ? '_w6' : '_w5';
         if (n[key] == null) n[key] = ctx.measureText(n.name).width;   // width never changes
         if (!claim(sx, sy, n[key] + 8, 14)) continue;
