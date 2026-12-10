@@ -6,7 +6,7 @@
   var DB = { techs: [], cats: [], catById: {}, labs: [], labById: {},
              methods: [], methodById: {}, facets: [], facetById: {} };
   var detailCache = new Map();
-  var state = { view: 'methods', q: '', cats: new Set(), license: '', method: '', year: 0, sort: 'newest' };
+  var state = { view: 'home', q: '', cats: new Set(), license: '', method: '', year: 0, sort: 'newest' };
   var graph = null;
 
   var $ = function (s) { return document.querySelector(s); };
@@ -51,8 +51,10 @@
     ]).then(function (res) {
       var t = res[0], l = res[1];
       DB.techs = t.technologies;
+      DB.meta = t;
       DB.cats = t.categories;
-      DB.cats.forEach(function (c) { inkCat(c); DB.catById[c.id] = c; });
+      // the data's own bright colours suit the dark hero; keep them before muting for the light pages
+      DB.cats.forEach(function (c) { c.neon = c.color; inkCat(c); DB.catById[c.id] = c; });
       DB.labs = l.labs;
       DB.labs.forEach(function (x) { DB.labById[x.id] = x; });
       DB.methods = t.methods || [];
@@ -82,8 +84,9 @@
       renderLabs();
       initGraph();
       renderMethodFilter();
+      renderHome();
       wire();
-      show('methods');
+      show('home');
       applyFilters();
       openFromHash();
     }).catch(function (err) {
@@ -180,6 +183,309 @@
     renderThreads(list);
     if (graph) graph.setDimmed(list.map(function (t) { return t.id; }));
   }
+
+  /* ------------------------------------------------------------- home view */
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function when(t) { return (t.month ? MONTHS[t.month - 1] + ' ' : '') + t.year; }
+  function dateKey(t) { return t.year * 12 + (t.month || 0); }
+  function byNewest(a, b) { return dateKey(b) - dateKey(a) || b.impact - a.impact; }
+  function fmtDay(iso) {
+    var p = String(iso || '').split('-');
+    return p.length === 3 ? MONTHS[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0] : iso;
+  }
+  function shortOrg(t) { return (orgNames(t)[0] || '').split(' — ')[0].split(' (')[0]; }
+  var ICON = {
+    methods: '<path d="M4 6h5c4 0 6 12 11 12M4 18h5c4 0 6-12 11-12"/>',
+    graph: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.2 7.2l7.6 .5M7 8.4l1.5 7.2M16.6 10l-5.8 6.4"/>',
+    list: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    timeline: '<path d="M4 12h16"/><circle cx="7" cy="12" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6v4M13 14v4M19 6v4"/>',
+    labs: '<path d="M9 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L15 9V3M8 3h8M7 15h10"/>'
+  };
+  function icon(k) {
+    return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
+  }
+
+  /* The front page: built entirely from the index, so adding an entry updates it. */
+  function renderHome() {
+    var meta = DB.meta || {};
+    var techs = DB.techs.slice().sort(byNewest);
+    var latestKey = techs.length ? dateKey(techs[0]) : 0;
+    var years = DB.techs.map(function (t) { return t.year; });
+    var openCount = DB.techs.filter(function (t) { return t.license === 'open' || t.license === 'weights'; }).length;
+    // "new here" is measured against the latest content change, not the visitor's clock
+    var freshCut = (function () {
+      var d = new Date((meta.last_changed || meta.generated || '1970-01-01') + 'T00:00:00Z');
+      d.setUTCDate(d.getUTCDate() - 45);
+      return d.toISOString().slice(0, 10);
+    })();
+    var isNew = function (t) { return (t.added || '') >= freshCut; };
+    var newPill = function (t) { return isNew(t) ? '<span class="newpill">New</span>' : ''; };
+
+    $('#hero-updated').textContent = 'Updated ' + fmtDay(meta.last_changed || meta.generated) +
+      ' · tracking ' + DB.labs.length + ' labs';
+    $('#hero-stats').innerHTML = [
+      [DB.techs.length, 'technologies'],
+      [DB.cats.length, 'research domains'],
+      [DB.labs.length, 'labs & companies'],
+      [openCount, 'open models & datasets'],
+      [Math.min.apply(null, years) + '–' + String(Math.max.apply(null, years)).slice(2), 'years of progress']
+    ].map(function (s) { return '<div><dt>' + s[0] + '</dt><dd>' + s[1] + '</dd></div>'; }).join('');
+
+    /* breakthroughs: the newest high-influence work, one lead story and a grid */
+    var big = techs.filter(function (t) { return t.impact >= 4; });
+    var lead = big[0], rest = big.slice(1, 7);
+    var shown = {};
+    big.slice(0, 7).forEach(function (t) { shown[t.id] = 1; });
+
+    var cardHtml = function (t) {
+      var c = DB.catById[t.cat];
+      return '<article class="bcard" data-goto="' + esc(t.id) + '" tabindex="0" style="--c:' + esc(c ? c.color : '') + '">' +
+        '<div class="bc-top"><span class="dom">' + esc(c ? shortName(c) : t.cat) + '</span>' + newPill(t) +
+        '<span class="when">' + when(t) + '</span></div>' +
+        '<h3>' + esc(t.name) + '</h3>' +
+        '<p>' + esc(t.tagline || '') + '</p>' +
+        '<div class="bc-foot"><span class="org">' + esc(shortOrg(t)) + '</span>' +
+        '<span class="acc ' + esc(t.license) + '">' + esc(LICENSE_LABEL[t.license] || t.license) + '</span></div></article>';
+    };
+
+    var h = '';
+    if (lead) {
+      var lc = DB.catById[lead.cat];
+      h += '<section class="hsec" id="latest"><div class="hsec-head"><div><div class="kick">Latest breakthroughs</div>' +
+        '<h2>What just moved the field</h2></div>' +
+        '<button class="morelink" data-goview="list" data-sort="newest">Browse all ' + DB.techs.length + ' →</button></div>' +
+        '<div class="spot">' +
+        '<article class="lead" data-goto="' + esc(lead.id) + '" tabindex="0" style="--c:' + esc(lc ? lc.color : '') + ';--n:' + esc(lc ? lc.neon : '') + '">' +
+        '<div class="lead-glow" aria-hidden="true"></div>' +
+        '<div class="bc-top"><span class="dom">' + esc(lc ? lc.name : lead.cat) + '</span>' + newPill(lead) +
+        '<span class="when">' + when(lead) + '</span></div>' +
+        '<h3>' + esc(lead.name) + '</h3>' +
+        (lead.full_name ? '<div class="lead-full">' + esc(lead.full_name) + '</div>' : '') +
+        '<p class="lead-tag">' + esc(lead.tagline || '') + '</p>' +
+        '<p class="lead-sum" id="lead-sum"></p>' +
+        '<div class="bc-foot"><span class="org">' + esc(orgNames(lead).join(' · ')) + '</span>' +
+        '<span class="readmore">Read the breakdown →</span></div></article>' +
+        '<div class="bgrid">' + rest.map(cardHtml).join('') + '</div></div></section>';
+    }
+
+    /* newest releases (any influence) beside the methods gaining ground */
+    var newest = techs.filter(function (t) { return !shown[t.id]; }).slice(0, 8);
+    var recent = DB.techs.filter(function (t) { return dateKey(t) > latestKey - 12; });
+    var mcount = {};
+    recent.forEach(function (t) { (t.methods || []).forEach(function (m) { mcount[m] = (mcount[m] || 0) + 1; }); });
+    var rising = Object.keys(mcount).filter(function (m) { return DB.methodById[m]; })
+      .sort(function (a, b) { return mcount[b] - mcount[a]; }).slice(0, 8);
+    var top = rising.length ? mcount[rising[0]] : 1;
+
+    h += '<section class="hsec two"><div class="panel"><div class="hsec-head"><div><div class="kick">Fresh on the frontier</div>' +
+      '<h2>Newest releases</h2></div></div><ol class="newlist">' +
+      newest.map(function (t) {
+        var c = DB.catById[t.cat];
+        return '<li><button data-goto="' + esc(t.id) + '" style="--c:' + esc(c ? c.color : '') + '">' +
+          '<span class="nl-when">' + when(t) + '</span>' +
+          '<span class="nl-main"><span class="nl-name"><i></i>' + esc(t.name) + newPill(t) +
+          '<span class="nl-org">' + esc(shortOrg(t)) + '</span></span>' +
+          '<span class="nl-tag">' + esc(t.tagline || '') + '</span></span></button></li>';
+      }).join('') + '</ol></div>' +
+      '<div class="panel"><div class="hsec-head"><div><div class="kick">Last 12 months · ' + recent.length + ' technologies</div>' +
+      '<h2>Methods gaining ground</h2></div></div><ul class="rising">' +
+      rising.map(function (id) {
+        var m = DB.methodById[id], f = DB.facetById[m.facet];
+        return '<li><button data-method-go="' + esc(id) + '" title="' + esc(m.blurb || '') + '" style="--c:' + esc(f ? f.color : '') + '">' +
+          '<span class="r-row"><span class="r-name">' + esc(m.name) + '</span><span class="r-n">' + mcount[id] + '</span></span>' +
+          '<span class="r-bar"><span style="width:' + (100 * mcount[id] / top).toFixed(1) + '%"></span></span>' +
+          '<span class="r-facet">' + esc(f ? f.name : '') + '</span></button></li>';
+      }).join('') + '</ul><p class="panel-note">Share of the newest work using each technique. Click one to see every model that uses it.</p></div></section>';
+
+    /* domains */
+    h += '<section class="hsec"><div class="hsec-head"><div><div class="kick">' + DB.cats.length + ' research domains</div>' +
+      '<h2>Explore by domain</h2></div></div><div class="domgrid">' +
+      DB.cats.map(function (c) {
+        var mine = techs.filter(function (t) { return t.cat === c.id; });
+        var nw = mine[0];
+        return '<button class="domtile" data-cat-go="' + esc(c.id) + '" style="--c:' + esc(c.color) + '">' +
+          '<span class="dt-top"><span class="dt-short">' + esc(c.short) + '</span><span class="dt-n">' + mine.length + '</span></span>' +
+          '<span class="dt-name">' + esc(c.name) + '</span>' +
+          '<span class="dt-blurb">' + esc(c.blurb || '') + '</span>' +
+          (nw ? '<span class="dt-new">Newest: <b>' + esc(nw.name) + '</b> · ' + when(nw) + '</span>' : '') + '</button>';
+      }).join('') + '</div></section>';
+
+    /* ways in */
+    var ways = [
+      ['methods', 'Methods', 'See which techniques, such as diffusion, flow matching and teleoperation, power each domain.'],
+      ['graph', 'Lineage map', 'An interactive map of every technology and the work it builds on.'],
+      ['timeline', 'Timeline', 'From ALVINN in 1989 to world action models today, year by year.'],
+      ['list', 'Index', 'Filter by domain, method, year and access. Every entry has a full breakdown.']
+    ];
+    h += '<section class="hsec"><div class="hsec-head"><div><div class="kick">Go deeper</div><h2>Four ways to read the field</h2></div></div>' +
+      '<div class="ways">' + ways.map(function (w) {
+        return '<button class="way" data-goview="' + w[0] + '"><span class="way-ic">' + icon(w[0]) + '</span>' +
+          '<span class="way-t">' + w[1] + ' <span aria-hidden="true">→</span></span><span class="way-d">' + w[2] + '</span></button>';
+      }).join('') + '</div></section>';
+
+    /* labs */
+    var labCount = {};
+    DB.techs.forEach(function (t) { (t.orgs || []).forEach(function (o) { labCount[o] = (labCount[o] || 0) + 1; }); });
+    var topLabs = DB.labs.filter(function (l) { return labCount[l.id]; })
+      .sort(function (a, b) { return labCount[b.id] - labCount[a.id]; }).slice(0, 14);
+    h += '<section class="hsec"><div class="hsec-head"><div><div class="kick">Who is building it</div><h2>Most active labs</h2></div>' +
+      '<button class="morelink" data-goview="labs">All ' + DB.labs.length + ' labs →</button></div>' +
+      '<div class="labstrip">' + topLabs.map(function (l) {
+        return '<button class="labpill" data-lab-go="' + esc(l.name) + '">' + esc(l.name.split(' — ')[0]) +
+          '<span>' + labCount[l.id] + '</span></button>';
+      }).join('') + '</div></section>';
+
+    h += '<section class="hsec cta-band"><div><h2>Never miss a breakthrough.</h2>' +
+      '<p>RobotEvolve checks ' + DB.labs.filter(function (l) { return l.priority === 1; }).length +
+      ' leading labs weekly and the rest monthly or quarterly. Add a page to your bookmarks, or share a link to any technology with a friend.</p></div>' +
+      '<button class="cta primary" data-goview="graph">Open the map <span aria-hidden="true">→</span></button></section>';
+
+    $('#home').innerHTML = h;
+
+    if (lead) loadDetail(lead).then(function (d) {
+      var s = d.summary || '';
+      if (s.length > 340) s = s.slice(0, s.lastIndexOf(' ', 330)) + '…';
+      var p = $('#lead-sum');
+      if (p) p.textContent = s;
+    }).catch(function () {});
+
+    heroNet.init($('#hero-net'));
+  }
+
+  function goView(v, sort) {
+    if (sort) { state.sort = sort; $('#sort-filter').value = sort; applyFilters(); }
+    show(v);
+    var view = $('#view-' + v);
+    if (view) view.scrollTop = 0;
+  }
+
+  function wireHome() {
+    var root = $('#view-home');
+    var act = function (e) {
+      var b = e.target.closest('[data-goto]');
+      if (b) { openTech(b.dataset.goto); return true; }
+      b = e.target.closest('[data-scroll]');
+      if (b) {
+        e.preventDefault();
+        var tgt = document.getElementById(b.dataset.scroll);
+        if (tgt) root.scrollTo({ top: tgt.offsetTop - 12, behavior: 'smooth' });
+        return true;
+      }
+      b = e.target.closest('[data-goview]');
+      if (b) { goView(b.dataset.goview, b.dataset.sort); return true; }
+      b = e.target.closest('[data-method-go]');
+      if (b) { show('methods'); setMethod(b.dataset.methodGo); return true; }
+      b = e.target.closest('[data-cat-go]');
+      if (b) {
+        state.cats.clear(); state.cats.add(b.dataset.catGo);
+        refreshChips(); applyFilters(); goView('list');
+        return true;
+      }
+      b = e.target.closest('[data-lab-go]');
+      if (b) {
+        state.q = b.dataset.labGo; $('#search').value = state.q;
+        applyFilters(); goView('list');
+        return true;
+      }
+      return false;
+    };
+    root.addEventListener('click', act);
+    root.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('article[data-goto]')) {
+        e.preventDefault(); act(e);
+      }
+    });
+  }
+
+  /* The hero backdrop: every technology as a point, left (oldest) to right (newest), in one
+     lane per domain, with its lineage drawn between them. It is the real data, drifting. */
+  var heroNet = (function () {
+    var cv, ctx, nodes = [], edges = [], raf = 0, running = false, w = 0, h = 0, dpr = 1;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function hash(s, k) {
+      var x = 2166136261 ^ k;
+      for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); }
+      return ((x >>> 0) % 10000) / 10000;
+    }
+    function init(canvas) {
+      cv = canvas; if (!cv) return;
+      ctx = cv.getContext('2d');
+      var list = DB.techs.slice().sort(function (a, b) { return dateKey(a) - dateKey(b); });
+      var lane = {};
+      DB.cats.forEach(function (c, i) { lane[c.id] = i; });
+      var L = DB.cats.length, N = list.length, idx = {};
+      nodes = list.map(function (t, i) {
+        idx[t.id] = i;
+        var c = DB.catById[t.cat];
+        return {
+          bx: (i + 0.5) / N,
+          by: ((lane[t.cat] || 0) + 0.5 + (hash(t.id, 7) - 0.5) * 0.8) / L,
+          r: 1.2 + t.impact * 0.75, col: (c && c.neon) || '#8ff0ff',
+          ph: hash(t.id, 3) * 6.283, fresh: i >= N - 10
+        };
+      });
+      edges = [];
+      list.forEach(function (t) {
+        (t.parents || []).concat(t.influences || []).forEach(function (p) {
+          if (idx[p] != null) edges.push([idx[p], idx[t.id]]);
+        });
+      });
+      resize();
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', function () { running ? loop() : 0; });
+    }
+    function resize() {
+      if (!cv) return;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = cv.clientWidth; h = cv.clientHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      draw(performance.now());
+    }
+    function pos(n, t) {
+      var padX = w * 0.04, padY = h * 0.1;
+      return [padX + n.bx * (w - 2 * padX) + Math.sin(t * 0.00035 + n.ph) * 5,
+              padY + n.by * (h - 2 * padY) + Math.cos(t * 0.0003 + n.ph * 1.3) * 5];
+    }
+    function draw(t) {
+      if (!ctx || !w) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      var P = nodes.map(function (n) { return pos(n, t); });
+      ctx.lineWidth = 1;
+      edges.forEach(function (e) {
+        var a = P[e[0]], b = P[e[1]], fresh = nodes[e[1]].fresh;
+        ctx.strokeStyle = fresh ? 'rgba(160,255,220,.22)' : 'rgba(255,255,255,.07)';
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]);
+        var mx = (a[0] + b[0]) / 2;
+        ctx.bezierCurveTo(mx, a[1], mx, b[1], b[0], b[1]);
+        ctx.stroke();
+      });
+      nodes.forEach(function (n, i) {
+        var p = P[i];
+        if (n.fresh) {
+          var pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(t * 0.002 + n.ph);
+          var g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], n.r * (4 + pulse * 3));
+          g.addColorStop(0, n.col); g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = 0.45; ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p[0], p[1], n.r * (4 + pulse * 3), 0, 6.283); ctx.fill();
+        }
+        ctx.globalAlpha = n.fresh ? 1 : 0.75;
+        ctx.fillStyle = n.col;
+        ctx.beginPath(); ctx.arc(p[0], p[1], n.r, 0, 6.283); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+    function loop() {
+      cancelAnimationFrame(raf);
+      if (!running || still || document.hidden) return;
+      raf = requestAnimationFrame(function (t) { draw(t); loop(); });
+    }
+    return {
+      init: init,
+      play: function (on) { running = on; if (on) { resize(); loop(); } else cancelAnimationFrame(raf); }
+    };
+  })();
 
   /* ------------------------------------------------------------ list view */
   function badge(t) {
@@ -721,6 +1027,9 @@
     document.querySelectorAll('.view').forEach(function (s) {
       s.classList.toggle('active', s.id === 'view-' + v);
     });
+    // the front page is a magazine, not a filtered view: it takes the full width
+    $('#app').classList.toggle('home', v === 'home');
+    heroNet.play(v === 'home');
     $('#sort-group').style.display = (v === 'graph' || v === 'labs') ? 'none' : '';
     // a hidden canvas measures 0, so the graph only learns about a resize that
     // happened on another tab when it comes back into view
@@ -736,11 +1045,16 @@
     $('#search').addEventListener('input', function (e) {
       clearTimeout(t);
       var v = e.target.value;
-      t = setTimeout(function () { state.q = v; applyFilters(); }, 130);
+      t = setTimeout(function () {
+        state.q = v; applyFilters();
+        // typing a search on the front page takes you to the results
+        if (v.trim() && state.view === 'home') goView('list');
+      }, 130);
     });
     $('#license-filter').addEventListener('change', function (e) { state.license = e.target.value; applyFilters(); });
     $('#method-filter').addEventListener('change', function (e) { setMethod(e.target.value); });
     wireThreads();
+    wireHome();
     $('#year-filter').addEventListener('change', function (e) { state.year = +e.target.value; applyFilters(); });
     $('#sort-filter').addEventListener('change', function (e) { state.sort = e.target.value; applyFilters(); });
     $('#reset-filters').addEventListener('click', function () {

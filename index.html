@@ -15,10 +15,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<meta name="theme-color" content="#e5eee0">
+<meta name="theme-color" content="#ffffff">
 </head>
 <body>
 <div id="app">
@@ -114,7 +114,8 @@
     </a>
 
     <nav class="tabs" role="tablist">
-      <button class="tab" role="tab" data-view="methods"  aria-selected="true">Methods</button>
+      <button class="tab" role="tab" data-view="home"     aria-selected="true">Home</button>
+      <button class="tab" role="tab" data-view="methods"  aria-selected="false">Methods</button>
       <button class="tab" role="tab" data-view="graph"    aria-selected="false">Graph</button>
       <button class="tab" role="tab" data-view="list"     aria-selected="false">Index</button>
       <button class="tab" role="tab" data-view="timeline" aria-selected="false">Timeline</button>
@@ -189,7 +190,28 @@
   </aside>
 
   <main>
-    <section class="view active" id="view-methods"><div class="threads" id="threads"></div></section>
+    <!-- Home: the front page. Hero copy is static so it is indexable; everything below
+         it is built from data/technologies.json by renderHome() in app.js. -->
+    <section class="view active" id="view-home">
+      <div class="hero">
+        <canvas class="hero-net" id="hero-net" aria-hidden="true"></canvas>
+        <div class="hero-inner">
+          <div class="eyebrow"><span class="pulse"></span><span id="hero-updated">Live map of physical AI</span></div>
+          <h2 class="hero-title">The frontier of robot intelligence, <span class="grad">mapped</span>.</h2>
+          <p class="hero-lede">Every breakthrough behind robots that see, reason and act: vision-language-action models,
+            world models, robot learning and the data that powers them. Each one is explained in plain language,
+            linked to what it builds on and backed by sources.</p>
+          <div class="hero-cta">
+            <a class="cta primary" href="#latest" data-scroll="latest">See the latest breakthroughs</a>
+            <button class="cta ghost" data-goview="graph">Explore the technology map <span aria-hidden="true">→</span></button>
+          </div>
+          <dl class="hero-stats" id="hero-stats"></dl>
+        </div>
+      </div>
+      <div class="home" id="home"></div>
+    </section>
+
+    <section class="view" id="view-methods"><div class="threads" id="threads"></div></section>
 
     <section class="view" id="view-graph">
       <canvas id="graph-canvas"></canvas>
@@ -219,7 +241,7 @@
   </aside>
 
   <footer class="site-footer">
-    RobotEvolve · Tracking the evolution of robots &amp; AI ·
+    <span>© RobotEvolve · Tracking the evolution of robots &amp; AI</span>
     <a href="https://www.robotevolve.com">www.robotevolve.com</a>
   </footer>
 </div>
